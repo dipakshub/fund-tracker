@@ -863,10 +863,16 @@
         el.leaderboardBody.innerHTML = rows.map((item) => renderRow(item, null)).join("");
       }
 
+      function formatShortDate(isoDate) {
+        const parts = String(isoDate).split("-");
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}`;
+      }
+
       function renderChart(category, tradingDays) {
         const series = (category.charts && category.charts[state.selectedHorizon]) || [];
-        el.chartTitle.textContent = `${category.name} Top 10 Average Index · ${state.selectedHorizon}`;
-        el.chartSubtitle.textContent = `Equal-weighted index (Base = 100) across ${tradingDays} trading days`;
+        el.chartTitle.textContent = `${category.name} Top 10 Average Return · ${state.selectedHorizon}`;
+        el.chartSubtitle.textContent = `Equal-weighted cumulative return of Top 10 funds across ${tradingDays} trading days`;
 
         if (series.length < 2) {
           el.chartStat.textContent = "—";
@@ -874,7 +880,6 @@
           return;
         }
 
-        const firstVal = series[0][1];
         const lastVal = series[series.length - 1][1];
         const deltaPct = lastVal - 100.0;
         const isPos = deltaPct >= 0;
@@ -882,52 +887,106 @@
         const fillColor = isPos ? "rgba(5, 150, 105, 0.14)" : "rgba(220, 38, 38, 0.14)";
         const sign = isPos ? "+" : "";
 
-        el.chartStat.innerHTML = `<span style="color:${strokeColor}">${lastVal.toFixed(2)} (${sign}${deltaPct.toFixed(2)}%)</span>`;
+        el.chartStat.innerHTML = `<span style="color:${strokeColor}">${sign}${deltaPct.toFixed(2)}% (Index ${lastVal.toFixed(2)})</span>`;
 
         const W = 800;
-        const H = 200;
-        const padL = 46;
-        const padR = 14;
-        const padT = 14;
-        const padB = 26;
+        const H = 210;
+        const padL = 56;
+        const padR = 24;
+        const padT = 22;
+        const padB = 28;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
 
-        const vals = series.map((p) => p[1]);
-        let minV = Math.min(100, ...vals);
-        let maxV = Math.max(100, ...vals);
-        const span = maxV - minV || 1;
-        minV -= span * 0.08;
-        maxV += span * 0.08;
+        const pctSeries = series.map((p) => [p[0], p[1] - 100.0, p[1]]);
+        const pctVals = pctSeries.map((p) => p[1]);
+        let minP = Math.min(0, ...pctVals);
+        let maxP = Math.max(0, ...pctVals);
+        const rawSpan = maxP - minP || 1;
+        minP -= rawSpan * 0.12;
+        maxP += rawSpan * 0.15;
 
-        const xFor = (i) => padL + (i / (series.length - 1)) * plotW;
-        const yFor = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+        const xFor = (i) => padL + (i / (pctSeries.length - 1)) * plotW;
+        const yFor = (p) => padT + ((maxP - p) / (maxP - minP)) * plotH;
 
-        const points = series.map((p, i) => [xFor(i), yFor(p[1]), p[0], p[1]]);
+        const points = pctSeries.map((p, i) => [xFor(i), yFor(p[1]), p[0], p[1], p[2]]);
         const linePath = points
           .map((pt, i) => `${i === 0 ? "M" : "L"}${pt[0].toFixed(2)},${pt[1].toFixed(2)}`)
           .join(" ");
         const areaPath = `${linePath} L${points[points.length - 1][0].toFixed(2)},${(padT + plotH).toFixed(2)} L${points[0][0].toFixed(2)},${(padT + plotH).toFixed(2)} Z`;
-        const base100Y = yFor(100).toFixed(2);
 
-        const startDate = series[0][0];
-        const midDate = series[Math.floor(series.length / 2)][0];
-        const endDate = series[series.length - 1][0];
+        // Evenly spaced Y-axis percentage ticks (4 intervals = 5 lines)
+        const yTicks = [];
+        const tickCount = 4;
+        for (let i = 0; i <= tickCount; i++) {
+          const val = minP + (i / tickCount) * (maxP - minP);
+          yTicks.push(val);
+        }
+        const zeroY = yFor(0);
+
+        const yGridMarkup = yTicks
+          .map((val) => {
+            const y = yFor(val);
+            const label = `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`;
+            return `
+              <line x1="${padL}" y1="${y.toFixed(2)}" x2="${W - padR}" y2="${y.toFixed(2)}" stroke="var(--border)" stroke-width="1" opacity="0.6" />
+              <text x="${padL - 8}" y="${(y + 4).toFixed(2)}" text-anchor="end" font-size="11" fill="var(--text-muted)">${label}</text>
+            `;
+          })
+          .join("");
+
+        const zeroLineMarkup = `<line x1="${padL}" y1="${zeroY.toFixed(2)}" x2="${W - padR}" y2="${zeroY.toFixed(2)}" stroke="var(--text-muted)" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.7" />`;
+
+        // X-axis ticks: show all dates for <= 10 points (1W), or ~7 evenly spaced DD/MM ticks for longer windows
+        const xTickIndices = [];
+        if (points.length <= 10) {
+          for (let i = 0; i < points.length; i++) xTickIndices.push(i);
+        } else {
+          const maxTicks = 7;
+          for (let i = 0; i < maxTicks; i++) {
+            xTickIndices.push(Math.round((i / (maxTicks - 1)) * (points.length - 1)));
+          }
+        }
+
+        const xGridMarkup = xTickIndices
+          .map((idx) => {
+            const pt = points[idx];
+            const anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
+            return `
+              <line x1="${pt[0].toFixed(2)}" y1="${padT}" x2="${pt[0].toFixed(2)}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" opacity="0.35" />
+              <text x="${pt[0].toFixed(2)}" y="${H - 6}" text-anchor="${anchor}" font-size="11" fill="var(--text-muted)">${escapeHtml(formatShortDate(pt[2]))}</text>
+            `;
+          })
+          .join("");
+
+        // Show data dots & % labels on short windows (1W)
+        const pointMarkersMarkup =
+          points.length <= 10
+            ? points
+                .map((pt, idx) => {
+                  const pVal = pt[3];
+                  const pSign = pVal >= 0 ? "+" : "";
+                  const label = idx === 0 ? "0.00%" : `${pSign}${pVal.toFixed(2)}%`;
+                  const anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
+                  return `
+                    <circle cx="${pt[0].toFixed(2)}" cy="${pt[1].toFixed(2)}" r="4" fill="${strokeColor}" stroke="var(--surface)" stroke-width="2" />
+                    <text x="${pt[0].toFixed(2)}" y="${Math.max(12, pt[1] - 9).toFixed(2)}" text-anchor="${anchor}" font-size="10.5" font-weight="600" fill="var(--text)">${label}</text>
+                  `;
+                })
+                .join("")
+            : "";
 
         el.chartContainer.innerHTML = `
           <div class="chart-tooltip" id="chartTooltip"></div>
           <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" id="chartSvg">
-            <line x1="${padL}" y1="${base100Y}" x2="${W - padR}" y2="${base100Y}" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.2" />
-            <text x="${padL - 6}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--text-muted)">${maxV.toFixed(1)}</text>
-            <text x="${padL - 6}" y="${Number(base100Y) + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">100.0</text>
-            <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="11" fill="var(--text-muted)">${minV.toFixed(1)}</text>
-            <text x="${padL}" y="${H - 4}" text-anchor="start" font-size="11" fill="var(--text-muted)">${escapeHtml(startDate)}</text>
-            <text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${escapeHtml(midDate)}</text>
-            <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${escapeHtml(endDate)}</text>
+            ${yGridMarkup}
+            ${xGridMarkup}
+            ${zeroLineMarkup}
             <path d="${areaPath}" fill="${fillColor}" />
-            <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+            ${pointMarkersMarkup}
             <line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
-            <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="${strokeColor}" stroke="var(--surface)" stroke-width="2" opacity="0" />
+            <circle id="hoverDot" cx="0" cy="0" r="5" fill="${strokeColor}" stroke="var(--surface)" stroke-width="2" opacity="0" />
             <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" id="hoverZone" />
           </svg>
         `;
@@ -954,9 +1013,9 @@
           hoverDot.setAttribute("cy", pt[1]);
           hoverDot.setAttribute("opacity", "1");
 
-          const dPct = pt[3] - 100.0;
+          const dPct = pt[3];
           const dSign = dPct >= 0 ? "+" : "";
-          tooltip.textContent = `${pt[2]} · Index ${pt[3].toFixed(2)} (${dSign}${dPct.toFixed(2)}%)`;
+          tooltip.textContent = `${formatShortDate(pt[2])} · ${dSign}${dPct.toFixed(2)}% (Index ${pt[4].toFixed(2)})`;
           tooltip.classList.add("visible");
         }
 
