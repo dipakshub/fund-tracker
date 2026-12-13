@@ -1,0 +1,653 @@
+#!/usr/bin/env python3
+"""Async AMFI + MFapi.in ingestion, incremental caching, and ranking engine.
+
+Produces:
+  - docs/data/history_cache.json.gz (gzipped {scheme_code: [[iso_date, nav], ...]})
+  - docs/data/rankings.json (precomputed Top 10 leaderboards by SEBI category & horizon)
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import gzip
+import json
+import logging
+import os
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import aiohttp
+
+AMFI_NAV_URL = "https://www.amfiindia.com/spages/NAVAll.txt"
+MFAPI_SCHEME_URL = "https://api.mfapi.in/mf/{scheme_code}"
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+MAX_HISTORY_ENTRIES = 265
+STALE_DAYS_THRESHOLD = 10
+TOP_N = 10
+DEFAULT_LOOKBACK_DAYS = 400
+DEFAULT_CONCURRENCY = 16
+
+HORIZONS: list[tuple[str, str, int]] = [
+    ("1W", "1 Week", 5),
+    ("1M", "1 Month", 21),
+    ("1Q", "1 Quarter", 63),
+    ("1Y", "1 Year", 252),
+]
+
+GROUP_ORDER = ["Equity", "Hybrid", "Debt", "Index & Solution"]
+
+# Canonical mapping from normalized AMFI Open Ended Schemes(...) header
+# to (group, category_id, display_name, sort_order).
+CATEGORY_DEFINITIONS: list[tuple[str, str, str, list[str]]] = [
+    # Equity (11)
+    ("Equity", "large-cap", "Large Cap", ["equity scheme - large cap fund"]),
+    ("Equity", "large-mid-cap", "Large & Mid Cap", ["equity scheme - large & mid cap fund"]),
+    ("Equity", "mid-cap", "Mid Cap", ["equity scheme - mid cap fund"]),
+    ("Equity", "small-cap", "Small Cap", ["equity scheme - small cap fund"]),
+    ("Equity", "flexi-cap", "Flexi Cap", ["equity scheme - flexi cap fund"]),
+    ("Equity", "multi-cap", "Multi Cap", ["equity scheme - multi cap fund"]),
+    ("Equity", "focused", "Focused", ["equity scheme - focused fund"]),
+    (
+        "Equity",
+        "value-contra",
+        "Value & Contra",
+        ["equity scheme - value fund", "equity scheme - contra fund"],
+    ),
+    ("Equity", "dividend-yield", "Dividend Yield", ["equity scheme - dividend yield fund"]),
+    (
+        "Equity",
+        "sectoral-thematic",
+        "Sectoral / Thematic",
+        ["equity scheme - sectoral/ thematic", "equity scheme - sectoral / thematic"],
+    ),
+    ("Equity", "elss", "ELSS (Tax Saver)", ["equity scheme - elss"]),
+    # Hybrid (6)
+    (
+        "Hybrid",
+        "aggressive-hybrid",
+        "Aggressive & Balanced Hybrid",
+        [
+            "hybrid scheme - aggressive hybrid fund",
+            "hybrid scheme - balanced hybrid fund",
+        ],
+    ),
+    (
+        "Hybrid",
+        "conservative-hybrid",
+        "Conservative Hybrid",
+        ["hybrid scheme - conservative hybrid fund"],
+    ),
+    (
+        "Hybrid",
+        "balanced-advantage",
+        "Balanced Advantage",
+        ["hybrid scheme - dynamic asset allocation or balanced advantage"],
+    ),
+    (
+        "Hybrid",
+        "multi-asset",
+        "Multi Asset Allocation",
+        ["hybrid scheme - multi asset allocation"],
+    ),
+    ("Hybrid", "arbitrage", "Arbitrage", ["hybrid scheme - arbitrage fund"]),
+    ("Hybrid", "equity-savings", "Equity Savings", ["hybrid scheme - equity savings"]),
+    # Debt (16)
+    ("Debt", "overnight", "Overnight", ["debt scheme - overnight fund"]),
+    ("Debt", "liquid", "Liquid", ["debt scheme - liquid fund"]),
+    ("Debt", "ultra-short-duration", "Ultra Short Duration", ["debt scheme - ultra short duration fund"]),
+    ("Debt", "low-duration", "Low Duration", ["debt scheme - low duration fund"]),
+    ("Debt", "money-market", "Money Market", ["debt scheme - money market fund"]),
+    ("Debt", "short-duration", "Short Duration", ["debt scheme - short duration fund"]),
+    ("Debt", "medium-duration", "Medium Duration", ["debt scheme - medium duration fund"]),
+    (
+        "Debt",
+        "medium-to-long-duration",
+        "Medium to Long Duration",
+        ["debt scheme - medium to long duration fund"],
+    ),
+    ("Debt", "long-duration", "Long Duration", ["debt scheme - long duration fund"]),
+    ("Debt", "dynamic-bond", "Dynamic Bond", ["debt scheme - dynamic bond"]),
+    ("Debt", "corporate-bond", "Corporate Bond", ["debt scheme - corporate bond fund"]),
+    ("Debt", "credit-risk", "Credit Risk", ["debt scheme - credit risk fund"]),
+    ("Debt", "banking-psu", "Banking & PSU", ["debt scheme - banking and psu fund"]),
+    ("Debt", "gilt", "Gilt", ["debt scheme - gilt fund"]),
+    (
+        "Debt",
+        "gilt-10y",
+        "Gilt (10Y Constant)",
+        ["debt scheme - gilt fund with 10 year constant duration"],
+    ),
+    ("Debt", "floater", "Floater", ["debt scheme - floater fund"]),
+    # Index & Solution (5)
+    ("Index & Solution", "index-funds", "Index Funds", ["other scheme - index funds"]),
+    (
+        "Index & Solution",
+        "retirement",
+        "Retirement",
+        ["solution oriented scheme - retirement fund"],
+    ),
+    (
+        "Index & Solution",
+        "childrens",
+        "Children's",
+        ["solution oriented scheme - children's fund", "solution oriented scheme - childrens fund"],
+    ),
+    (
+        "Index & Solution",
+        "fof-domestic",
+        "FoF (Domestic)",
+        ["other scheme - fof domestic"],
+    ),
+    (
+        "Index & Solution",
+        "fof-overseas",
+        "FoF (Overseas)",
+        ["other scheme - fof overseas"],
+    ),
+]
+
+_AMFI_CATEGORY_LOOKUP: dict[str, tuple[str, str, str, int]] = {}
+for idx, (grp, cat_id, cat_name, aliases) in enumerate(CATEGORY_DEFINITIONS):
+    for alias in aliases:
+        _AMFI_CATEGORY_LOOKUP[alias] = (grp, cat_id, cat_name, idx)
+
+_OPEN_ENDED_RE = re.compile(r"^Open Ended Schemes\((.+)\)$", re.IGNORECASE)
+
+_EXCLUDED_PATTERNS = re.compile(
+    r"\b("
+    r"regular|idcw|dividend|div|payout|reinvest(?:ment)?|"
+    r"bonus|segregated|institutional|unclaimed"
+    r")\b|"
+    r"\bsuper\s+inst\b",
+    re.IGNORECASE,
+)
+_DIRECT_RE = re.compile(r"\bdirect\b", re.IGNORECASE)
+_GROWTH_RE = re.compile(r"\bgrowth\b", re.IGNORECASE)
+_DIVIDEND_YIELD_RE = re.compile(r"\bdividend\s+yield\b", re.IGNORECASE)
+
+_CLEAN_PATTERNS = [
+    re.compile(r"\s*[-–—]?\s*\bDirect\s*Plan\b.*$", re.IGNORECASE),
+    re.compile(r"\s*[-–—]?\s*\bGrowth(?:\s+(?:Option|Plan))?\s*[-–—]?\s*\bDirect\b.*$", re.IGNORECASE),
+    re.compile(r"\s*[-–—]?\s*\bDirect\s*[-–—]?\s*Growth\b.*$", re.IGNORECASE),
+    re.compile(r"\s*[-–—]?\s*\bDirect\s+(?:Option|Plan)\b.*$", re.IGNORECASE),
+    re.compile(r"\s*[-–—]?\s*\bGrowth\s*(?:Option|Plan)?\s*$", re.IGNORECASE),
+    re.compile(r"\s*\(G\)\s*$", re.IGNORECASE),
+]
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger("mf_tracker")
+
+
+@dataclass(frozen=True)
+class SchemeSnapshot:
+    scheme_code: str
+    raw_name: str
+    clean_name: str
+    group: str
+    category_id: str
+    category_name: str
+    category_order: int
+    nav: float
+    iso_date: str
+
+
+def normalize_category_header(line: str) -> tuple[str, str, str, int] | None:
+    """Match an AMFI 'Open Ended Schemes(...)' header to canonical category info."""
+    stripped = line.strip()
+    match = _OPEN_ENDED_RE.match(stripped)
+    if not match:
+        return None
+    inner = re.sub(r"\s+", " ", match.group(1)).strip().lower()
+    return _AMFI_CATEGORY_LOOKUP.get(inner)
+
+
+def is_eligible_direct_growth(scheme_name: str) -> bool:
+    """Return True strictly for Direct Plan - Growth mutual fund variants."""
+    if not scheme_name:
+        return False
+    # Preserve schemes whose fund name itself contains "Dividend Yield".
+    sanitized = _DIVIDEND_YIELD_RE.sub(" ", scheme_name)
+    if _EXCLUDED_PATTERNS.search(sanitized):
+        return False
+    return bool(_DIRECT_RE.search(scheme_name) and _GROWTH_RE.search(scheme_name))
+
+
+def clean_fund_name(raw_name: str) -> str:
+    """Strip Direct Plan / Growth suffixes for clean leaderboard display."""
+    cleaned = re.sub(r"\s+", " ", raw_name).strip()
+    for pattern in _CLEAN_PATTERNS:
+        candidate = pattern.sub("", cleaned).strip(" -–—")
+        if candidate:
+            cleaned = candidate
+    return cleaned
+
+
+def parse_amfi_date(date_str: str) -> str | None:
+    """Convert AMFI DD-Mon-YYYY date string to ISO YYYY-MM-DD."""
+    try:
+        return datetime.strptime(date_str.strip(), "%d-%b-%Y").date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_mfapi_date(date_str: str) -> str | None:
+    """Convert MFapi.in DD-MM-YYYY date string to ISO YYYY-MM-DD."""
+    try:
+        return datetime.strptime(date_str.strip(), "%d-%m-%Y").date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_amfi_nav_text(content: str) -> dict[str, SchemeSnapshot]:
+    """Parse AMFI NAVAll.txt content into eligible Direct-Growth SchemeSnapshots."""
+    schemes: dict[str, SchemeSnapshot] = {}
+    current_category: tuple[str, str, str, int] | None = None
+    in_open_ended_section = False
+
+    for raw_line in content.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        if ";" not in line:
+            if line.lower().startswith("open ended schemes("):
+                current_category = normalize_category_header(line)
+                in_open_ended_section = current_category is not None
+            elif line.lower().startswith(("close ended schemes", "interval fund schemes")):
+                current_category = None
+                in_open_ended_section = False
+            continue
+
+        if not in_open_ended_section or current_category is None:
+            continue
+
+        parts = line.split(";")
+        if len(parts) < 6:
+            continue
+
+        scheme_code = parts[0].strip()
+        if not scheme_code.isdigit():
+            continue
+
+        raw_name = parts[3].strip()
+        if not is_eligible_direct_growth(raw_name):
+            continue
+
+        nav_str = parts[4].strip()
+        try:
+            nav = float(nav_str)
+        except ValueError:
+            continue
+        if nav <= 0:
+            continue
+
+        iso_date = parse_amfi_date(parts[5])
+        if not iso_date:
+            continue
+
+        group, cat_id, cat_name, cat_order = current_category
+        schemes[scheme_code] = SchemeSnapshot(
+            scheme_code=scheme_code,
+            raw_name=raw_name,
+            clean_name=clean_fund_name(raw_name),
+            group=group,
+            category_id=cat_id,
+            category_name=cat_name,
+            category_order=cat_order,
+            nav=nav,
+            iso_date=iso_date,
+        )
+
+    return schemes
+
+
+def merge_history_entries(
+    existing: list[list[Any]],
+    incoming: list[tuple[str, float]],
+    max_entries: int = MAX_HISTORY_ENTRIES,
+) -> list[list[Any]]:
+    """Merge [iso_date, nav] pairs, deduplicate by date, sort ascending, and cap length."""
+    by_date: dict[str, float] = {}
+    for item in existing:
+        if isinstance(item, (list, tuple)) and len(item) == 2:
+            d_str, val = item[0], item[1]
+            if isinstance(d_str, str) and isinstance(val, (int, float)) and val > 0:
+                by_date[d_str] = float(val)
+
+    for d_str, val in incoming:
+        if val > 0:
+            by_date[d_str] = float(val)
+
+    sorted_items = sorted(by_date.items(), key=lambda kv: kv[0])
+    if len(sorted_items) > max_entries:
+        sorted_items = sorted_items[-max_entries:]
+
+    return [[d_str, round(val, 6)] for d_str, val in sorted_items]
+
+
+def load_history_cache(path: Path) -> dict[str, list[list[Any]]]:
+    """Load gzipped history_cache.json.gz if present and valid."""
+    if not path.exists():
+        return {}
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            data = json.load(fh)
+        if isinstance(data, dict):
+            return {
+                str(k): v
+                for k, v in data.items()
+                if isinstance(v, list)
+            }
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Failed to load cache at %s (%s); starting fresh.", path, exc)
+    return {}
+
+
+def save_json_atomic(path: Path, payload: Any, gzipped: bool = False) -> None:
+    """Write JSON (optionally gzipped) atomically via a temporary file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    if gzipped:
+        with gzip.open(tmp_path, "wt", encoding="utf-8", compresslevel=9) as fh:
+            json.dump(payload, fh, separators=(",", ":"))
+    else:
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2)
+    os.replace(tmp_path, path)
+
+
+async def fetch_text(session: Any, url: str) -> str:
+    """Fetch UTF-8 text from URL with retry."""
+    import aiohttp
+
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            async with session.get(url) as resp:
+                resp.raise_for_status()
+                raw = await resp.read()
+                return raw.decode("utf-8", errors="replace")
+        except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+            last_exc = exc
+            await asyncio.sleep(1.5 * (2**attempt))
+    raise RuntimeError(f"Failed to fetch {url}: {last_exc}")
+
+
+async def fetch_mfapi_history(
+    session: Any,
+    semaphore: asyncio.Semaphore,
+    scheme_code: str,
+    cutoff_iso: str,
+) -> tuple[str, list[tuple[str, float]]]:
+    """Fetch historical NAVs for a single scheme from MFapi.in."""
+    import aiohttp
+
+    url = MFAPI_SCHEME_URL.format(scheme_code=scheme_code)
+    async with semaphore:
+        for attempt in range(3):
+            try:
+                async with session.get(url) as resp:
+                    if resp.status == 404:
+                        return scheme_code, []
+                    if resp.status == 429 or resp.status >= 500:
+                        await asyncio.sleep(1.0 * (2**attempt))
+                        continue
+                    resp.raise_for_status()
+                    payload = await resp.json(content_type=None)
+                    entries: list[tuple[str, float]] = []
+                    for row in payload.get("data", []):
+                        iso_date = parse_mfapi_date(str(row.get("date", "")))
+                        if not iso_date or iso_date < cutoff_iso:
+                            continue
+                        try:
+                            nav = float(row.get("nav", 0))
+                        except (TypeError, ValueError):
+                            continue
+                        if nav > 0:
+                            entries.append((iso_date, nav))
+                    return scheme_code, entries
+            except (aiohttp.ClientError, asyncio.TimeoutError, json.JSONDecodeError):
+                if attempt < 2:
+                    await asyncio.sleep(1.0 * (2**attempt))
+    return scheme_code, []
+
+
+def compute_rankings(
+    schemes: dict[str, SchemeSnapshot],
+    cache: dict[str, list[list[Any]]],
+    lookback_days: int,
+    generated_at: datetime | None = None,
+) -> dict[str, Any]:
+    """Compute Top 10 leaderboards per SEBI category and trailing horizon."""
+    now_utc = generated_at or datetime.now(timezone.utc)
+
+    by_category: dict[str, list[SchemeSnapshot]] = {}
+    for snap in schemes.values():
+        by_category.setdefault(snap.category_id, []).append(snap)
+
+    category_results: list[dict[str, Any]] = []
+    global_latest_date = ""
+
+    # Sort categories by canonical order
+    ordered_cats = sorted(
+        by_category.items(),
+        key=lambda item: item[1][0].category_order,
+    )
+
+    for cat_id, cat_schemes in ordered_cats:
+        cat_meta = cat_schemes[0]
+        # Determine newest reporting date in this category
+        cat_newest_iso = max(s.iso_date for s in cat_schemes)
+        cat_newest_dt = date.fromisoformat(cat_newest_iso)
+        if cat_newest_iso > global_latest_date:
+            global_latest_date = cat_newest_iso
+
+        # Exclude stale/frozen schemes (> 10 calendar days behind category's newest date)
+        fresh_schemes = [
+            s
+            for s in cat_schemes
+            if (cat_newest_dt - date.fromisoformat(s.iso_date)).days <= STALE_DAYS_THRESHOLD
+        ]
+
+        rankings_by_horizon: dict[str, list[dict[str, Any]]] = {}
+        counts_by_horizon: dict[str, int] = {}
+
+        for horizon_key, _, trading_days in HORIZONS:
+            candidates: list[tuple[float, str, SchemeSnapshot, str, float]] = []
+            required_len = trading_days + 1
+
+            for s in fresh_schemes:
+                history = cache.get(s.scheme_code, [])
+                if len(history) < required_len:
+                    continue
+                latest_date, latest_nav = history[-1]
+                base_date, past_nav = history[-1 - trading_days]
+                if past_nav <= 0 or latest_nav <= 0:
+                    continue
+                ret_pct = ((latest_nav - past_nav) / past_nav) * 100.0
+                candidates.append((ret_pct, s.clean_name, s, base_date, latest_nav))
+
+            # Sort descending by return, ascending by clean name for deterministic ties
+            candidates.sort(key=lambda item: (-item[0], item[1]))
+            counts_by_horizon[horizon_key] = len(candidates)
+
+            rankings_by_horizon[horizon_key] = [
+                {
+                    "rank": rank,
+                    "scheme_code": snap.scheme_code,
+                    "name": snap.clean_name,
+                    "return_pct": round(ret_pct, 2),
+                    "latest_nav": round(latest_nav, 4),
+                    "latest_date": snap.iso_date,
+                    "base_date": base_date,
+                }
+                for rank, (ret_pct, _, snap, base_date, latest_nav) in enumerate(
+                    candidates[:TOP_N], start=1
+                )
+            ]
+
+        category_results.append(
+            {
+                "id": cat_id,
+                "name": cat_meta.category_name,
+                "group": cat_meta.group,
+                "latest_nav_date": cat_newest_iso,
+                "eligible_schemes": len(fresh_schemes),
+                "counts": counts_by_horizon,
+                "rankings": rankings_by_horizon,
+            }
+        )
+
+    return {
+        "metadata": {
+            "generated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "latest_nav_date": global_latest_date,
+            "lookback_days": lookback_days,
+            "total_schemes_tracked": len(schemes),
+            "total_categories": len(category_results),
+            "horizons": [
+                {"key": key, "label": label, "trading_days": days}
+                for key, label, days in HORIZONS
+            ],
+            "groups": GROUP_ORDER,
+        },
+        "categories": category_results,
+    }
+
+
+async def run_pipeline(
+    repo_root: Path,
+    lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+    force_full_sync: bool = False,
+    concurrency: int = DEFAULT_CONCURRENCY,
+) -> None:
+    """Execute end-to-end AMFI fetch, MFapi.in backfill, cache update, and ranking build."""
+    import aiohttp
+
+    cache_path = repo_root / "docs" / "data" / "history_cache.json.gz"
+    rankings_path = repo_root / "docs" / "data" / "rankings.json"
+
+    now_ist = datetime.now(IST)
+    is_sunday_sync = now_ist.weekday() == 6
+    do_full_sync = force_full_sync or is_sunday_sync
+
+    timeout = aiohttp.ClientTimeout(total=60, connect=15)
+    connector = aiohttp.TCPConnector(limit=concurrency)
+    headers = {"User-Agent": "IndiaMFTracker/1.0 (+https://github.com)"}
+
+    async with aiohttp.ClientSession(
+        timeout=timeout, connector=connector, headers=headers
+    ) as session:
+        logger.info("Fetching AMFI NAVAll.txt...")
+        nav_text = await fetch_text(session, AMFI_NAV_URL)
+        schemes = parse_amfi_nav_text(nav_text)
+        logger.info("Parsed %d active Direct-Growth open-ended schemes.", len(schemes))
+
+        cache = load_history_cache(cache_path)
+        logger.info("Loaded %d schemes from history cache.", len(cache))
+
+        if do_full_sync:
+            to_backfill = list(schemes.keys())
+            logger.info(
+                "Running full MFapi.in backfill (%s) for %d schemes (lookback=%d days)...",
+                "force_full_sync" if force_full_sync else "weekly Sunday sync",
+                len(to_backfill),
+                lookback_days,
+            )
+        else:
+            to_backfill = [
+                code for code in schemes if code not in cache or len(cache[code]) == 0
+            ]
+            logger.info(
+                "Incremental mode: %d new/empty schemes require MFapi.in backfill.",
+                len(to_backfill),
+            )
+
+        if to_backfill:
+            cutoff_iso = (now_ist.date() - timedelta(days=lookback_days)).isoformat()
+            semaphore = asyncio.Semaphore(concurrency)
+            tasks = [
+                fetch_mfapi_history(session, semaphore, code, cutoff_iso)
+                for code in to_backfill
+            ]
+            completed = 0
+            for coro in asyncio.as_completed(tasks):
+                code, entries = await coro
+                if entries:
+                    existing = [] if do_full_sync else cache.get(code, [])
+                    cache[code] = merge_history_entries(existing, entries)
+                completed += 1
+                if completed % 250 == 0 or completed == len(tasks):
+                    logger.info("Backfilled %d / %d schemes...", completed, len(tasks))
+
+        # Apply nightly AMFI delta across all active schemes and prune inactive codes
+        updated_cache: dict[str, list[list[Any]]] = {}
+        for code, snap in schemes.items():
+            updated_cache[code] = merge_history_entries(
+                cache.get(code, []),
+                [(snap.iso_date, snap.nav)],
+            )
+
+        save_json_atomic(cache_path, updated_cache, gzipped=True)
+        logger.info(
+            "Saved history cache (%d schemes) to %s.", len(updated_cache), cache_path
+        )
+
+        rankings = compute_rankings(schemes, updated_cache, lookback_days=lookback_days)
+        save_json_atomic(rankings_path, rankings, gzipped=False)
+        logger.info(
+            "Saved rankings (%d categories) to %s.",
+            rankings["metadata"]["total_categories"],
+            rankings_path,
+        )
+
+
+def parse_bool_env(val: str | None) -> bool:
+    return (val or "").strip().lower() in {"1", "true", "yes", "y"}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Update Indian Mutual Fund rankings.")
+    parser.add_argument(
+        "--lookback-days",
+        type=int,
+        default=int(os.environ.get("LOOKBACK_DAYS", DEFAULT_LOOKBACK_DAYS)),
+        help="Calendar days to fetch during MFapi.in backfill (14 for MVP, 400 for full).",
+    )
+    parser.add_argument(
+        "--force-full-sync",
+        action="store_true",
+        default=parse_bool_env(os.environ.get("FORCE_FULL_SYNC")),
+        help="Force full MFapi.in historical backfill for all active schemes.",
+    )
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=int(os.environ.get("CONCURRENCY", DEFAULT_CONCURRENCY)),
+        help="Max concurrent MFapi.in requests.",
+    )
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parent.parent
+    asyncio.run(
+        run_pipeline(
+            repo_root=repo_root,
+            lookback_days=args.lookback_days,
+            force_full_sync=args.force_full_sync,
+            concurrency=args.concurrency,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Mutual Fund Top 10 Tracker — Direct Plan Growth</title>
+  <meta name="description" content="Zero-cost, database-free tracker ranking the Top 10 performing Indian mutual funds (Direct Plan - Growth) across SEBI categories and trailing trading-day horizons." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --positive: #059669;
+      --positive-bg: #ecfdf5;
+      --negative: #dc2626;
+      --negative-bg: #fef2f2;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --silver: #475569;
+      --silver-bg: #f1f5f9;
+      --bronze: #b45309;
+      --bronze-bg: #ffedd5;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #93c5fd;
+      --positive: #34d399;
+      --positive-bg: rgba(16, 185, 129, 0.14);
+      --negative: #f87171;
+      --negative-bg: rgba(239, 68, 68, 0.14);
+      --gold: #fbbf24;
+      --gold-bg: rgba(245, 158, 11, 0.16);
+      --silver: #cbd5e1;
+      --silver-bg: rgba(148, 163, 184, 0.16);
+      --bronze: #fb923c;
+      --bronze-bg: rgba(249, 115, 22, 0.16);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-block h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Meta strip */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .meta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .group-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .horizon-tabs {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .horizon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .horizon-btn small {
+      font-weight: 500;
+      opacity: 0.8;
+      margin-left: 2px;
+    }
+
+    .horizon-btn.active {
+      background: var(--surface);
+      color: var(--accent-text);
+      box-shadow: var(--shadow);
+    }
+
+    .controls-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .controls-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select,
+    input[type="search"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus,
+    input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* Leaderboard */
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .board-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .board-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .board-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 11px 18px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th.col-rank {
+      width: 76px;
+    }
+
+    thead th.col-return {
+      width: 150px;
+      text-align: right;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-muted);
+    }
+
+    td {
+      padding: 13px 18px;
+      vertical-align: middle;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-weight: 750;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .rank-1 { background: var(--gold-bg); color: var(--gold); }
+    .rank-2 { background: var(--silver-bg); color: var(--silver); }
+    .rank-3 { background: var(--bronze-bg); color: var(--bronze); }
+
+    .fund-name {
+      font-weight: 650;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .fund-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .return-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .return-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 750;
+      font-size: 0.92rem;
+    }
+
+    .return-pos {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .return-neg {
+      background: var(--negative-bg);
+      color: var(--negative);
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 560px) {
+      td, thead th {
+        padding: 11px 12px;
+      }
+      thead th.col-rank {
+        width: 58px;
+      }
+      thead th.col-return {
+        width: 112px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-block">
+        <h1>
+          Indian Mutual Fund Leaderboard
+          <span class="badge">Direct Plan – Growth</span>
+        </h1>
+        <p class="subtitle">
+          Top 10 performing open-ended schemes by SEBI category across trailing trading-day windows.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="meta-strip" aria-label="Dataset summary">
+      <div class="meta-card">
+        <div class="meta-label">Latest NAV Date</div>
+        <div class="meta-value" id="metaNavDate">—</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Tracked Schemes</div>
+        <div class="meta-value" id="metaSchemes">—</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">SEBI Categories</div>
+        <div class="meta-value" id="metaCategories">—</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Last Synced (IST)</div>
+        <div class="meta-value" id="metaGenerated">—</div>
+      </div>
+    </section>
+
+    <section class="controls-card" aria-label="Leaderboard filters">
+      <div class="controls-top">
+        <div class="group-tabs" id="groupTabs" role="tablist" aria-label="Asset class"></div>
+        <div class="horizon-tabs" id="horizonTabs" role="tablist" aria-label="Trailing horizon"></div>
+      </div>
+      <div class="controls-bottom">
+        <div class="field-group">
+          <label for="categorySelect">SEBI Category</label>
+          <select id="categorySelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="searchInput">Filter Fund Name (or search across Top 10s)</label>
+          <input id="searchInput" type="search" placeholder="e.g. Quant, HDFC, Nippon, Parikh..." autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <main class="board-card">
+      <div class="board-header">
+        <div class="board-title" id="boardTitle">Small Cap · 1W</div>
+        <div class="board-meta" id="boardMeta">Loading rankings...</div>
+      </div>
+      <div id="tableWrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-rank">Rank</th>
+              <th>Fund Name</th>
+              <th class="col-return">Trailing Return</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td colspan="3" class="empty-state">Loading mutual fund data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <strong>Methodology:</strong> Open-ended Direct Plan – Growth schemes sourced from AMFI <code>NAVAll.txt</code> and historical NAVs from MFapi.in. Regular, IDCW/Dividend, Bonus, Segregated, and Institutional variants are excluded.
+      </div>
+      <div>
+        <strong>Return &amp; Eligibility:</strong> Simple point-to-point return <code>((latest_nav - past_nav) / past_nav) * 100</code> indexed strictly on trading sessions (1W = 5D, 1M = 21D, 1Q = 63D, 1Y = 252D). Schemes lagging their category's newest NAV date by &gt; 10 calendar days are excluded.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        data: null,
+        selectedGroup: "Equity",
+        selectedCategoryId: "small-cap",
+        selectedHorizon: "1W",
+        searchQuery: "",
+      };
+
+      const el = {
+        groupTabs: document.getElementById("groupTabs"),
+        horizonTabs: document.getElementById("horizonTabs"),
+        categorySelect: document.getElementById("categorySelect"),
+        searchInput: document.getElementById("searchInput"),
+        boardTitle: document.getElementById("boardTitle"),
+        boardMeta: document.getElementById("boardMeta"),
+        leaderboardBody: document.getElementById("leaderboardBody"),
+        metaNavDate: document.getElementById("metaNavDate"),
+        metaSchemes: document.getElementById("metaSchemes"),
+        metaCategories: document.getElementById("metaCategories"),
+        metaGenerated: document.getElementById("metaGenerated"),
+        themeToggle: document.getElementById("themeToggle"),
+        themeIcon: document.getElementById("themeIcon"),
+        themeLabel: document.getElementById("themeLabel"),
+      };
+
+      // Theme handling
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("mf_tracker_theme", theme);
+        if (theme === "dark") {
+          el.themeIcon.textContent = "☀️";
+          el.themeLabel.textContent = "Light";
+        } else {
+          el.themeIcon.textContent = "🌙";
+          el.themeLabel.textContent = "Dark";
+        }
+      }
+
+      const savedTheme = localStorage.getItem("mf_tracker_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+      el.themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      function formatIstTimestamp(isoString) {
+        if (!isoString) return "—";
+        const dt = new Date(isoString);
+        if (Number.isNaN(dt.getTime())) return isoString;
+        return dt.toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        });
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = String(text);
+        return div.innerHTML;
+      }
+
+      function renderMetadata() {
+        const meta = state.data.metadata || {};
+        el.metaNavDate.textContent = meta.latest_nav_date || "—";
+        el.metaSchemes.textContent =
+          typeof meta.total_schemes_tracked === "number"
+            ? meta.total_schemes_tracked.toLocaleString("en-IN")
+            : "—";
+        el.metaCategories.textContent =
+          typeof meta.total_categories === "number" ? meta.total_categories : "—";
+        el.metaGenerated.textContent = formatIstTimestamp(meta.generated_at);
+      }
+
+      function renderGroupTabs() {
+        const groups = state.data.metadata.groups || ["Equity", "Hybrid", "Debt", "Index & Solution"];
+        const availableGroups = groups.filter((g) =>
+          state.data.categories.some((c) => c.group === g)
+        );
+        if (!availableGroups.includes(state.selectedGroup) && availableGroups.length > 0) {
+          state.selectedGroup = availableGroups[0];
+        }
+
+        el.groupTabs.innerHTML = availableGroups
+          .map((g) => {
+            const count = state.data.categories.filter((c) => c.group === g).length;
+            const active = g === state.selectedGroup ? "active" : "";
+            return `<button type="button" class="pill-btn ${active}" data-group="${escapeHtml(g)}">${escapeHtml(g)} (${count})</button>`;
+          })
+          .join("");
+
+        el.groupTabs.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedGroup = btn.dataset.group;
+            const catsInGroup = state.data.categories.filter(
+              (c) => c.group === state.selectedGroup
+            );
+            if (catsInGroup.length > 0) {
+              state.selectedCategoryId = catsInGroup[0].id;
+            }
+            renderGroupTabs();
+            renderCategorySelect();
+            renderLeaderboard();
+          });
+        });
+      }
+
+      function renderHorizonTabs() {
+        const horizons = state.data.metadata.horizons || [
+          { key: "1W", trading_days: 5 },
+          { key: "1M", trading_days: 21 },
+          { key: "1Q", trading_days: 63 },
+          { key: "1Y", trading_days: 252 },
+        ];
+
+        el.horizonTabs.innerHTML = horizons
+          .map((h) => {
+            const active = h.key === state.selectedHorizon ? "active" : "";
+            return `<button type="button" class="horizon-btn ${active}" data-horizon="${escapeHtml(h.key)}">${escapeHtml(h.key)}<small>(${h.trading_days}D)</small></button>`;
+          })
+          .join("");
+
+        el.horizonTabs.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedHorizon = btn.dataset.horizon;
+            renderHorizonTabs();
+            renderLeaderboard();
+          });
+        });
+      }
+
+      function renderCategorySelect() {
+        const cats = state.data.categories.filter(
+          (c) => c.group === state.selectedGroup
+        );
+        if (!cats.some((c) => c.id === state.selectedCategoryId) && cats.length > 0) {
+          state.selectedCategoryId = cats[0].id;
+        }
+
+        el.categorySelect.innerHTML = cats
+          .map((c) => {
+            const selected = c.id === state.selectedCategoryId ? "selected" : "";
+            return `<option value="${escapeHtml(c.id)}" ${selected}>${escapeHtml(c.name)} (${c.eligible_schemes} funds)</option>`;
+          })
+          .join("");
+      }
+
+      function renderLeaderboard() {
+        const query = state.searchQuery.trim().toLowerCase();
+        const horizonMeta = (state.data.metadata.horizons || []).find(
+          (h) => h.key === state.selectedHorizon
+        );
+        const tradingDays = horizonMeta ? horizonMeta.trading_days : "";
+
+        // Global Top-10 search across all categories when query is entered
+        if (query.length >= 2) {
+          const matches = [];
+          for (const cat of state.data.categories) {
+            const rows = (cat.rankings && cat.rankings[state.selectedHorizon]) || [];
+            for (const row of rows) {
+              if (
+                row.name.toLowerCase().includes(query) ||
+                cat.name.toLowerCase().includes(query) ||
+                row.scheme_code.includes(query)
+              ) {
+                matches.push({ ...row, categoryName: cat.name });
+              }
+            }
+          }
+          matches.sort((a, b) => b.return_pct - a.return_pct);
+
+          el.boardTitle.textContent = `Search Results · ${state.selectedHorizon}`;
+          el.boardMeta.textContent = `${matches.length} matching Top-10 entries across all categories`;
+
+          if (matches.length === 0) {
+            el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No funds in Top 10 leaderboards matched "${escapeHtml(state.searchQuery)}".</td></tr>`;
+            return;
+          }
+
+          el.leaderboardBody.innerHTML = matches
+            .map((item) => renderRow(item, `${item.categoryName} · #${item.rank} in category`))
+            .join("");
+          return;
+        }
+
+        const category = state.data.categories.find(
+          (c) => c.id === state.selectedCategoryId
+        );
+        if (!category) {
+          el.boardTitle.textContent = "No Category Selected";
+          el.boardMeta.textContent = "";
+          el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No category data available.</td></tr>`;
+          return;
+        }
+
+        const rows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
+        const totalEligible =
+          (category.counts && category.counts[state.selectedHorizon]) || 0;
+
+        el.boardTitle.textContent = `${category.name} · ${state.selectedHorizon}`;
+        el.boardMeta.textContent =
+          totalEligible > 0
+            ? `Top ${rows.length} of ${totalEligible} eligible funds (${tradingDays} trading days) · Latest NAV ${category.latest_nav_date}`
+            : `Requires ${tradingDays} trading days of NAV history`;
+
+        if (rows.length === 0) {
+          el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.</td></tr>`;
+          return;
+        }
+
+        el.leaderboardBody.innerHTML = rows.map((item) => renderRow(item, null)).join("");
+      }
+
+      function renderRow(item, extraLabel) {
+        const rankClass = item.rank <= 3 ? `rank-${item.rank}` : "";
+        const isPos = item.return_pct >= 0;
+        const sign = isPos ? "+" : "";
+        const retClass = isPos ? "return-pos" : "return-neg";
+        const subParts = [
+          `NAV ₹${Number(item.latest_nav).toFixed(2)}`,
+          `${item.base_date} → ${item.latest_date}`,
+          `Code ${item.scheme_code}`,
+        ];
+        if (extraLabel) subParts.unshift(extraLabel);
+
+        return `
+          <tr>
+            <td><span class="rank-pill ${rankClass}">#${item.rank}</span></td>
+            <td>
+              <div class="fund-name">${escapeHtml(item.name)}</div>
+              <div class="fund-sub">${escapeHtml(subParts.join(" · "))}</div>
+            </td>
+            <td class="return-cell">
+              <span class="return-badge ${retClass}">${sign}${item.return_pct.toFixed(2)}%</span>
+            </td>
+          </tr>
+        `;
+      }
+
+      el.categorySelect.addEventListener("change", (e) => {
+        state.selectedCategoryId = e.target.value;
+        renderLeaderboard();
+      });
+
+      el.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderLeaderboard();
+      });
+
+      async function init() {
+        try {
+          const resp = await fetch("data/rankings.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          state.data = await resp.json();
+
+          // Default UI to Small Cap and 1W if available
+          const smallCap = state.data.categories.find((c) => c.id === "small-cap");
+          if (smallCap) {
+            state.selectedGroup = smallCap.group;
+            state.selectedCategoryId = smallCap.id;
+          } else if (state.data.categories.length > 0) {
+            state.selectedGroup = state.data.categories[0].group;
+            state.selectedCategoryId = state.data.categories[0].id;
+          }
+
+          renderMetadata();
+          renderGroupTabs();
+          renderHorizonTabs();
+          renderCategorySelect();
+          renderLeaderboard();
+        } catch (err) {
+          el.boardMeta.textContent = "Unable to load rankings.json";
+          el.leaderboardBody.innerHTML = `
+            <tr>
+              <td colspan="3" class="empty-state">
+                Could not load <code>data/rankings.json</code> (${escapeHtml(err.message)}).<br />
+                Run <code>python scripts/update_rankings.py</code> or serve <code>docs/</code> over HTTP.
+              </td>
+            </tr>`;
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

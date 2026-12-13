@@ -1,0 +1,63 @@
+name: Nightly Mutual Fund Rankings Update
+
+on:
+  schedule:
+    # 11:30 PM IST (Mon-Fri): same-night processing after evening AMFI NAV uploads
+    - cron: '0 18 * * 1-5'
+    # 7:30 AM IST (Tue-Sat): morning catch-up for late-reporting AMCs
+    - cron: '0 2 * * 2-6'
+    # 8:30 AM IST (Sun): weekly self-healing historical backfill sync
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      force_full_sync:
+        description: 'Force full MFapi.in historical backfill for all active schemes'
+        required: false
+        default: false
+        type: boolean
+      lookback_days:
+        description: 'Historical calendar days for backfill (14 for Phase 1 MVP, 400 for Phase 2)'
+        required: false
+        default: '400'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-rankings-update
+  cancel-in-progress: false
+
+jobs:
+  update-rankings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run AMFI & MFapi.in ranking update
+        env:
+          FORCE_FULL_SYNC: ${{ github.event.inputs.force_full_sync || (github.event.schedule == '0 3 * * 0' && 'true') || 'false' }}
+          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '400' }}
+        run: python scripts/update_rankings.py
+
+      - name: Commit and push updated data artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/history_cache.json.gz docs/data/rankings.json
+          if git diff --staged --quiet; then
+            echo "No changes in docs/data; skipping commit."
+          else
+            git commit -m "chore(data): update mutual fund rankings [skip ci]"
+            git push
+          fi
