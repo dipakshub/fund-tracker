@@ -33,6 +33,7 @@ STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
 DEFAULT_LOOKBACK_DAYS = 400
 DEFAULT_CONCURRENCY = 16
+DEFAULT_ENABLED_CATEGORIES: frozenset[str] = frozenset({"large-cap", "mid-cap", "small-cap"})
 
 HORIZONS: list[tuple[str, str, int]] = [
     ("1W", "1 Week", 5),
@@ -425,7 +426,10 @@ def parse_mfapi_date(date_str: str) -> str | None:
         return None
 
 
-def parse_amfi_nav_text(content: str) -> dict[str, SchemeSnapshot]:
+def parse_amfi_nav_text(
+    content: str,
+    enabled_categories: frozenset[str] | None = DEFAULT_ENABLED_CATEGORIES,
+) -> dict[str, SchemeSnapshot]:
     """Parse AMFI NAVAll.txt content into eligible Direct-Growth SchemeSnapshots."""
     schemes: dict[str, SchemeSnapshot] = {}
     current_category: tuple[str, str, str, int] | None = None
@@ -439,6 +443,12 @@ def parse_amfi_nav_text(content: str) -> dict[str, SchemeSnapshot]:
         if ";" not in line:
             if line.lower().startswith("open ended schemes("):
                 current_category = normalize_category_header(line)
+                if (
+                    current_category is not None
+                    and enabled_categories is not None
+                    and current_category[1] not in enabled_categories
+                ):
+                    current_category = None
                 in_open_ended_section = current_category is not None
             elif line.lower().startswith(("close ended schemes", "interval fund schemes")):
                 current_category = None
@@ -718,6 +728,7 @@ async def run_pipeline(
     lookback_days: int = DEFAULT_LOOKBACK_DAYS,
     force_full_sync: bool = False,
     concurrency: int = DEFAULT_CONCURRENCY,
+    enabled_categories: frozenset[str] | None = DEFAULT_ENABLED_CATEGORIES,
 ) -> None:
     """Execute end-to-end AMFI fetch, MFapi.in backfill, cache update, and ranking build."""
     import aiohttp
@@ -738,7 +749,7 @@ async def run_pipeline(
     ) as session:
         logger.info("Fetching AMFI NAVAll.txt...")
         nav_text = await fetch_text(session, AMFI_NAV_URL)
-        schemes = parse_amfi_nav_text(nav_text)
+        schemes = parse_amfi_nav_text(nav_text, enabled_categories=enabled_categories)
         logger.info("Parsed %d active Direct-Growth open-ended schemes.", len(schemes))
 
         cache = load_history_cache(cache_path)
@@ -824,15 +835,23 @@ def main() -> None:
         default=int(os.environ.get("CONCURRENCY", DEFAULT_CONCURRENCY)),
         help="Max concurrent MFapi.in requests.",
     )
+    parser.add_argument(
+        "--all-categories",
+        action="store_true",
+        default=parse_bool_env(os.environ.get("ALL_CATEGORIES")),
+        help="Track all SEBI categories instead of only Large, Mid, and Small Cap.",
+    )
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
+    enabled_categories = None if args.all_categories else DEFAULT_ENABLED_CATEGORIES
     asyncio.run(
         run_pipeline(
             repo_root=repo_root,
             lookback_days=args.lookback_days,
             force_full_sync=args.force_full_sync,
             concurrency=args.concurrency,
+            enabled_categories=enabled_categories,
         )
     )
 

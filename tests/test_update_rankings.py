@@ -72,12 +72,17 @@ Open Ended Schemes(Equity Scheme - Dividend Yield Fund)
 Close Ended Schemes(Equity Scheme - ELSS)
 111111;INF000000001;-;Closed Tax Saver - Direct Plan - Growth;15.0000;11-Dec-2026
 """
-        parsed = parse_amfi_nav_text(sample)
-        self.assertEqual(set(parsed.keys()), {"120828", "148556"})
-        self.assertEqual(parsed["120828"].category_id, "small-cap")
-        self.assertEqual(parsed["120828"].group, "Equity")
-        self.assertEqual(parsed["120828"].iso_date, "2026-12-11")
-        self.assertEqual(parsed["148556"].category_id, "dividend-yield")
+        # Default filter tracks only Large, Mid, and Small Cap
+        parsed_default = parse_amfi_nav_text(sample)
+        self.assertEqual(set(parsed_default.keys()), {"120828"})
+        self.assertEqual(parsed_default["120828"].category_id, "small-cap")
+        self.assertEqual(parsed_default["120828"].group, "Equity")
+        self.assertEqual(parsed_default["120828"].iso_date, "2026-12-11")
+
+        # Full mode (enabled_categories=None) includes all categories
+        parsed_all = parse_amfi_nav_text(sample, enabled_categories=None)
+        self.assertEqual(set(parsed_all.keys()), {"120828", "148556"})
+        self.assertEqual(parsed_all["148556"].category_id, "dividend-yield")
 
     def test_parse_amfi_eight_column_format(self) -> None:
         sample = """Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
@@ -89,7 +94,7 @@ Axis Mutual Fund
 Open Ended Schemes(Equity Schemes - Small Cap Fund)
 125497;INF123456789;-;SBI Small Cap Fund;Direct Plan;Growth;182.45;11-Dec-2026
 """
-        parsed = parse_amfi_nav_text(sample)
+        parsed = parse_amfi_nav_text(sample, enabled_categories=None)
         self.assertEqual(set(parsed.keys()), {"135762", "125497"})
         self.assertEqual(parsed["135762"].category_id, "childrens")
         self.assertEqual(parsed["135762"].clean_name, "Axis Children's Fund")
