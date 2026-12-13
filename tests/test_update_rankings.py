@@ -79,6 +79,23 @@ Close Ended Schemes(Equity Scheme - ELSS)
         self.assertEqual(parsed["120828"].iso_date, "2026-12-11")
         self.assertEqual(parsed["148556"].category_id, "dividend-yield")
 
+    def test_parse_amfi_eight_column_format(self) -> None:
+        sample = """Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+Open Ended Schemes(Children’s Fund - Childrens' Fund)
+Axis Mutual Fund
+135762;INF846K01WO1;-;Axis Children's Fund;Direct Plan;Growth Option;31.9065;11-Dec-2026
+135765;INF846K01WP8;-;Axis Children's Fund;Direct Plan;IDCW Option;29.3917;11-Dec-2026
+135759;INF846K01WJ1;-;Axis Children's Fund;Regular Plan;Growth Option;27.7265;11-Dec-2026
+Open Ended Schemes(Equity Schemes - Small Cap Fund)
+125497;INF123456789;-;SBI Small Cap Fund;Direct Plan;Growth;182.45;11-Dec-2026
+"""
+        parsed = parse_amfi_nav_text(sample)
+        self.assertEqual(set(parsed.keys()), {"135762", "125497"})
+        self.assertEqual(parsed["135762"].category_id, "childrens")
+        self.assertEqual(parsed["135762"].clean_name, "Axis Children's Fund")
+        self.assertEqual(parsed["125497"].category_id, "small-cap")
+        self.assertEqual(parsed["125497"].nav, 182.45)
+
 
 class TestHistoryAndRankings(unittest.TestCase):
     def test_merge_history_entries_dedup_sort_cap(self) -> None:

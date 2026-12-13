@@ -47,27 +47,82 @@ GROUP_ORDER = ["Equity", "Hybrid", "Debt", "Index & Solution"]
 # to (group, category_id, display_name, sort_order).
 CATEGORY_DEFINITIONS: list[tuple[str, str, str, list[str]]] = [
     # Equity (11)
-    ("Equity", "large-cap", "Large Cap", ["equity scheme - large cap fund"]),
-    ("Equity", "large-mid-cap", "Large & Mid Cap", ["equity scheme - large & mid cap fund"]),
-    ("Equity", "mid-cap", "Mid Cap", ["equity scheme - mid cap fund"]),
-    ("Equity", "small-cap", "Small Cap", ["equity scheme - small cap fund"]),
-    ("Equity", "flexi-cap", "Flexi Cap", ["equity scheme - flexi cap fund"]),
-    ("Equity", "multi-cap", "Multi Cap", ["equity scheme - multi cap fund"]),
-    ("Equity", "focused", "Focused", ["equity scheme - focused fund"]),
+    (
+        "Equity",
+        "large-cap",
+        "Large Cap",
+        ["equity scheme - large cap fund", "equity schemes - large cap fund"],
+    ),
+    (
+        "Equity",
+        "large-mid-cap",
+        "Large & Mid Cap",
+        ["equity scheme - large & mid cap fund", "equity schemes - large & mid cap fund"],
+    ),
+    (
+        "Equity",
+        "mid-cap",
+        "Mid Cap",
+        ["equity scheme - mid cap fund", "equity schemes - mid cap fund"],
+    ),
+    (
+        "Equity",
+        "small-cap",
+        "Small Cap",
+        ["equity scheme - small cap fund", "equity schemes - small cap fund"],
+    ),
+    (
+        "Equity",
+        "flexi-cap",
+        "Flexi Cap",
+        ["equity scheme - flexi cap fund", "equity schemes - flexi cap fund"],
+    ),
+    (
+        "Equity",
+        "multi-cap",
+        "Multi Cap",
+        ["equity scheme - multi cap fund", "equity schemes - multi cap fund"],
+    ),
+    (
+        "Equity",
+        "focused",
+        "Focused",
+        ["equity scheme - focused fund", "equity schemes - focused fund"],
+    ),
     (
         "Equity",
         "value-contra",
         "Value & Contra",
-        ["equity scheme - value fund", "equity scheme - contra fund"],
+        [
+            "equity scheme - value fund",
+            "equity schemes - value fund",
+            "equity scheme - contra fund",
+            "equity schemes - contra fund",
+        ],
     ),
-    ("Equity", "dividend-yield", "Dividend Yield", ["equity scheme - dividend yield fund"]),
+    (
+        "Equity",
+        "dividend-yield",
+        "Dividend Yield",
+        ["equity scheme - dividend yield fund", "equity schemes - dividend yield fund"],
+    ),
     (
         "Equity",
         "sectoral-thematic",
         "Sectoral / Thematic",
-        ["equity scheme - sectoral/ thematic", "equity scheme - sectoral / thematic"],
+        [
+            "equity scheme - sectoral/ thematic",
+            "equity scheme - sectoral / thematic",
+            "equity schemes - sectoral fund",
+            "equity schemes - thematic fund",
+        ],
     ),
-    ("Equity", "elss", "ELSS (Tax Saver)", ["equity scheme - elss"]),
+    (
+        "Equity",
+        "elss",
+        "ELSS (Tax Saver)",
+        ["equity scheme - elss", "equity schemes - elss- tax saver fund"],
+    ),
     # Hybrid (6)
     (
         "Hybrid",
@@ -75,81 +130,203 @@ CATEGORY_DEFINITIONS: list[tuple[str, str, str, list[str]]] = [
         "Aggressive & Balanced Hybrid",
         [
             "hybrid scheme - aggressive hybrid fund",
+            "hybrid schemes - aggressive hybrid fund",
             "hybrid scheme - balanced hybrid fund",
+            "hybrid schemes - balanced hybrid fund",
         ],
     ),
     (
         "Hybrid",
         "conservative-hybrid",
         "Conservative Hybrid",
-        ["hybrid scheme - conservative hybrid fund"],
+        [
+            "hybrid scheme - conservative hybrid fund",
+            "hybrid schemes - conservative hybrid fund",
+        ],
     ),
     (
         "Hybrid",
         "balanced-advantage",
         "Balanced Advantage",
-        ["hybrid scheme - dynamic asset allocation or balanced advantage"],
+        [
+            "hybrid scheme - dynamic asset allocation or balanced advantage",
+            "hybrid schemes - balanced advantage fund/ dynamic asset allocation",
+        ],
     ),
     (
         "Hybrid",
         "multi-asset",
         "Multi Asset Allocation",
-        ["hybrid scheme - multi asset allocation"],
+        [
+            "hybrid scheme - multi asset allocation",
+            "hybrid schemes - multi asset allocation fund",
+        ],
     ),
-    ("Hybrid", "arbitrage", "Arbitrage", ["hybrid scheme - arbitrage fund"]),
-    ("Hybrid", "equity-savings", "Equity Savings", ["hybrid scheme - equity savings"]),
+    (
+        "Hybrid",
+        "arbitrage",
+        "Arbitrage",
+        ["hybrid scheme - arbitrage fund", "hybrid schemes - arbitrage fund"],
+    ),
+    (
+        "Hybrid",
+        "equity-savings",
+        "Equity Savings",
+        ["hybrid scheme - equity savings", "hybrid schemes - equity savings fund"],
+    ),
     # Debt (16)
-    ("Debt", "overnight", "Overnight", ["debt scheme - overnight fund"]),
-    ("Debt", "liquid", "Liquid", ["debt scheme - liquid fund"]),
-    ("Debt", "ultra-short-duration", "Ultra Short Duration", ["debt scheme - ultra short duration fund"]),
+    (
+        "Debt",
+        "overnight",
+        "Overnight",
+        ["debt scheme - overnight fund", "income/debt oriented schemes - overnight fund"],
+    ),
+    (
+        "Debt",
+        "liquid",
+        "Liquid",
+        ["debt scheme - liquid fund", "income/debt oriented schemes - liquid fund"],
+    ),
+    (
+        "Debt",
+        "ultra-short-duration",
+        "Ultra Short Duration",
+        [
+            "debt scheme - ultra short duration fund",
+            "income/debt oriented schemes - ultra short term fund",
+            "income/debt oriented schemes - ultra short to short term fund",
+        ],
+    ),
     ("Debt", "low-duration", "Low Duration", ["debt scheme - low duration fund"]),
-    ("Debt", "money-market", "Money Market", ["debt scheme - money market fund"]),
-    ("Debt", "short-duration", "Short Duration", ["debt scheme - short duration fund"]),
-    ("Debt", "medium-duration", "Medium Duration", ["debt scheme - medium duration fund"]),
+    (
+        "Debt",
+        "money-market",
+        "Money Market",
+        ["debt scheme - money market fund", "income/debt oriented schemes - money market fund"],
+    ),
+    (
+        "Debt",
+        "short-duration",
+        "Short Duration",
+        ["debt scheme - short duration fund", "income/debt oriented schemes - short term fund"],
+    ),
+    (
+        "Debt",
+        "medium-duration",
+        "Medium Duration",
+        ["debt scheme - medium duration fund", "income/debt oriented schemes - medium term fund"],
+    ),
     (
         "Debt",
         "medium-to-long-duration",
         "Medium to Long Duration",
-        ["debt scheme - medium to long duration fund"],
+        [
+            "debt scheme - medium to long duration fund",
+            "income/debt oriented schemes - medium to long term fund",
+        ],
     ),
-    ("Debt", "long-duration", "Long Duration", ["debt scheme - long duration fund"]),
-    ("Debt", "dynamic-bond", "Dynamic Bond", ["debt scheme - dynamic bond"]),
-    ("Debt", "corporate-bond", "Corporate Bond", ["debt scheme - corporate bond fund"]),
-    ("Debt", "credit-risk", "Credit Risk", ["debt scheme - credit risk fund"]),
-    ("Debt", "banking-psu", "Banking & PSU", ["debt scheme - banking and psu fund"]),
-    ("Debt", "gilt", "Gilt", ["debt scheme - gilt fund"]),
+    (
+        "Debt",
+        "long-duration",
+        "Long Duration",
+        ["debt scheme - long duration fund", "income/debt oriented schemes - long term fund"],
+    ),
+    (
+        "Debt",
+        "dynamic-bond",
+        "Dynamic Bond",
+        ["debt scheme - dynamic bond", "income/debt oriented schemes - dynamic term fund"],
+    ),
+    (
+        "Debt",
+        "corporate-bond",
+        "Corporate Bond",
+        ["debt scheme - corporate bond fund", "income/debt oriented schemes - corporate bond fund"],
+    ),
+    (
+        "Debt",
+        "credit-risk",
+        "Credit Risk",
+        ["debt scheme - credit risk fund", "income/debt oriented schemes - credit risk fund"],
+    ),
+    (
+        "Debt",
+        "banking-psu",
+        "Banking & PSU",
+        [
+            "debt scheme - banking and psu fund",
+            "income/debt oriented schemes - banking and psu debt fund",
+        ],
+    ),
+    (
+        "Debt",
+        "gilt",
+        "Gilt",
+        ["debt scheme - gilt fund", "income/debt oriented schemes - gilt fund"],
+    ),
     (
         "Debt",
         "gilt-10y",
         "Gilt (10Y Constant)",
-        ["debt scheme - gilt fund with 10 year constant duration"],
+        [
+            "debt scheme - gilt fund with 10 year constant duration",
+            "income/debt oriented schemes - 10-year constant maturity gilt fund",
+        ],
     ),
-    ("Debt", "floater", "Floater", ["debt scheme - floater fund"]),
+    (
+        "Debt",
+        "floater",
+        "Floater",
+        ["debt scheme - floater fund", "income/debt oriented schemes - floating interest rates fund"],
+    ),
     # Index & Solution (5)
-    ("Index & Solution", "index-funds", "Index Funds", ["other scheme - index funds"]),
+    (
+        "Index & Solution",
+        "index-funds",
+        "Index Funds",
+        [
+            "other scheme - index funds",
+            "index funds - equity funds",
+            "index funds - debt funds",
+            "index funds - hybrid fund",
+        ],
+    ),
     (
         "Index & Solution",
         "retirement",
         "Retirement",
-        ["solution oriented scheme - retirement fund"],
+        [
+            "solution oriented scheme - retirement fund",
+            "solution oriented schemes ** - retirement fund",
+        ],
     ),
     (
         "Index & Solution",
         "childrens",
         "Children's",
-        ["solution oriented scheme - children's fund", "solution oriented scheme - childrens fund"],
+        [
+            "solution oriented scheme - children's fund",
+            "solution oriented scheme - childrens fund",
+            "children's fund - childrens' fund",
+        ],
     ),
     (
         "Index & Solution",
         "fof-domestic",
         "FoF (Domestic)",
-        ["other scheme - fof domestic"],
+        [
+            "other scheme - fof domestic",
+            "fund of funds scheme (domestic) - fund of funds scheme (domestic)",
+        ],
     ),
     (
         "Index & Solution",
         "fof-overseas",
         "FoF (Overseas)",
-        ["other scheme - fof overseas"],
+        [
+            "other scheme - fof overseas",
+            "overseas fund of funds - fund of funds investing overseas",
+        ],
     ),
 ]
 
@@ -203,7 +380,7 @@ class SchemeSnapshot:
 
 def normalize_category_header(line: str) -> tuple[str, str, str, int] | None:
     """Match an AMFI 'Open Ended Schemes(...)' header to canonical category info."""
-    stripped = line.strip()
+    stripped = line.strip().replace("\u2019", "'").replace("\u2018", "'")
     match = _OPEN_ENDED_RE.match(stripped)
     if not match:
         return None
@@ -272,18 +449,29 @@ def parse_amfi_nav_text(content: str) -> dict[str, SchemeSnapshot]:
             continue
 
         parts = line.split(";")
-        if len(parts) < 6:
+        if len(parts) >= 8:
+            scheme_code = parts[0].strip()
+            raw_name = parts[3].strip()
+            plan = parts[4].strip()
+            option = parts[5].strip()
+            nav_str = parts[6].strip()
+            date_str = parts[7].strip()
+            eligibility_text = f"{raw_name} - {plan} - {option}"
+        elif len(parts) >= 6:
+            scheme_code = parts[0].strip()
+            raw_name = parts[3].strip()
+            nav_str = parts[4].strip()
+            date_str = parts[5].strip()
+            eligibility_text = raw_name
+        else:
             continue
 
-        scheme_code = parts[0].strip()
         if not scheme_code.isdigit():
             continue
 
-        raw_name = parts[3].strip()
-        if not is_eligible_direct_growth(raw_name):
+        if not is_eligible_direct_growth(eligibility_text):
             continue
 
-        nav_str = parts[4].strip()
         try:
             nav = float(nav_str)
         except ValueError:
@@ -291,7 +479,7 @@ def parse_amfi_nav_text(content: str) -> dict[str, SchemeSnapshot]:
         if nav <= 0:
             continue
 
-        iso_date = parse_amfi_date(parts[5])
+        iso_date = parse_amfi_date(date_str)
         if not iso_date:
             continue
 
