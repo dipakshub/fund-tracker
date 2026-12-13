@@ -295,6 +295,84 @@
       border-color: var(--accent);
     }
 
+    /* Chart Card */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .chart-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .chart-stat {
+      font-size: 0.92rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    .chart-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-empty {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
     /* Leaderboard */
     .board-card {
       background: var(--surface);
@@ -513,6 +591,19 @@
       </div>
     </section>
 
+    <section class="chart-card" id="chartCard" aria-label="Top 10 category average index chart">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title" id="chartTitle">Top 10 Average Index (Base = 100)</div>
+          <div class="chart-subtitle" id="chartSubtitle">Equal-weighted index of the Top 10 funds over the selected window</div>
+        </div>
+        <div class="chart-stat" id="chartStat">—</div>
+      </div>
+      <div class="chart-container" id="chartContainer">
+        <div class="chart-empty">Loading chart...</div>
+      </div>
+    </section>
+
     <main class="board-card">
       <div class="board-header">
         <div class="board-title" id="boardTitle">Small Cap · 1W</div>
@@ -568,6 +659,10 @@
         metaSchemes: document.getElementById("metaSchemes"),
         metaCategories: document.getElementById("metaCategories"),
         metaGenerated: document.getElementById("metaGenerated"),
+        chartTitle: document.getElementById("chartTitle"),
+        chartSubtitle: document.getElementById("chartSubtitle"),
+        chartStat: document.getElementById("chartStat"),
+        chartContainer: document.getElementById("chartContainer"),
         themeToggle: document.getElementById("themeToggle"),
         themeIcon: document.getElementById("themeIcon"),
         themeLabel: document.getElementById("themeLabel"),
@@ -758,12 +853,122 @@
             ? `Top ${rows.length} of ${totalEligible} eligible funds (${tradingDays} trading days) · Latest NAV ${category.latest_nav_date}`
             : `Requires ${tradingDays} trading days of NAV history`;
 
+        renderChart(category, tradingDays);
+
         if (rows.length === 0) {
           el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.</td></tr>`;
           return;
         }
 
         el.leaderboardBody.innerHTML = rows.map((item) => renderRow(item, null)).join("");
+      }
+
+      function renderChart(category, tradingDays) {
+        const series = (category.charts && category.charts[state.selectedHorizon]) || [];
+        el.chartTitle.textContent = `${category.name} Top 10 Average Index · ${state.selectedHorizon}`;
+        el.chartSubtitle.textContent = `Equal-weighted index (Base = 100) across ${tradingDays} trading days`;
+
+        if (series.length < 2) {
+          el.chartStat.textContent = "—";
+          el.chartContainer.innerHTML = `<div class="chart-empty">Not enough historical points to plot ${escapeHtml(state.selectedHorizon)} chart.</div>`;
+          return;
+        }
+
+        const firstVal = series[0][1];
+        const lastVal = series[series.length - 1][1];
+        const deltaPct = lastVal - 100.0;
+        const isPos = deltaPct >= 0;
+        const strokeColor = isPos ? "var(--positive)" : "var(--negative)";
+        const fillColor = isPos ? "rgba(5, 150, 105, 0.14)" : "rgba(220, 38, 38, 0.14)";
+        const sign = isPos ? "+" : "";
+
+        el.chartStat.innerHTML = `<span style="color:${strokeColor}">${lastVal.toFixed(2)} (${sign}${deltaPct.toFixed(2)}%)</span>`;
+
+        const W = 800;
+        const H = 200;
+        const padL = 46;
+        const padR = 14;
+        const padT = 14;
+        const padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const vals = series.map((p) => p[1]);
+        let minV = Math.min(100, ...vals);
+        let maxV = Math.max(100, ...vals);
+        const span = maxV - minV || 1;
+        minV -= span * 0.08;
+        maxV += span * 0.08;
+
+        const xFor = (i) => padL + (i / (series.length - 1)) * plotW;
+        const yFor = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+        const points = series.map((p, i) => [xFor(i), yFor(p[1]), p[0], p[1]]);
+        const linePath = points
+          .map((pt, i) => `${i === 0 ? "M" : "L"}${pt[0].toFixed(2)},${pt[1].toFixed(2)}`)
+          .join(" ");
+        const areaPath = `${linePath} L${points[points.length - 1][0].toFixed(2)},${(padT + plotH).toFixed(2)} L${points[0][0].toFixed(2)},${(padT + plotH).toFixed(2)} Z`;
+        const base100Y = yFor(100).toFixed(2);
+
+        const startDate = series[0][0];
+        const midDate = series[Math.floor(series.length / 2)][0];
+        const endDate = series[series.length - 1][0];
+
+        el.chartContainer.innerHTML = `
+          <div class="chart-tooltip" id="chartTooltip"></div>
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" id="chartSvg">
+            <line x1="${padL}" y1="${base100Y}" x2="${W - padR}" y2="${base100Y}" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.2" />
+            <text x="${padL - 6}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--text-muted)">${maxV.toFixed(1)}</text>
+            <text x="${padL - 6}" y="${Number(base100Y) + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">100.0</text>
+            <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="11" fill="var(--text-muted)">${minV.toFixed(1)}</text>
+            <text x="${padL}" y="${H - 4}" text-anchor="start" font-size="11" fill="var(--text-muted)">${escapeHtml(startDate)}</text>
+            <text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${escapeHtml(midDate)}</text>
+            <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${escapeHtml(endDate)}</text>
+            <path d="${areaPath}" fill="${fillColor}" />
+            <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+            <line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+            <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="${strokeColor}" stroke="var(--surface)" stroke-width="2" opacity="0" />
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" id="hoverZone" />
+          </svg>
+        `;
+
+        const hoverZone = document.getElementById("hoverZone");
+        const hoverLine = document.getElementById("hoverLine");
+        const hoverDot = document.getElementById("hoverDot");
+        const tooltip = document.getElementById("chartTooltip");
+        const svg = document.getElementById("chartSvg");
+
+        function updateHover(clientX) {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          const clamped = Math.max(padL, Math.min(W - padR, relX));
+          const ratio = (clamped - padL) / plotW;
+          const idx = Math.round(ratio * (points.length - 1));
+          const pt = points[idx];
+          if (!pt) return;
+
+          hoverLine.setAttribute("x1", pt[0]);
+          hoverLine.setAttribute("x2", pt[0]);
+          hoverLine.setAttribute("opacity", "1");
+          hoverDot.setAttribute("cx", pt[0]);
+          hoverDot.setAttribute("cy", pt[1]);
+          hoverDot.setAttribute("opacity", "1");
+
+          const dPct = pt[3] - 100.0;
+          const dSign = dPct >= 0 ? "+" : "";
+          tooltip.textContent = `${pt[2]} · Index ${pt[3].toFixed(2)} (${dSign}${dPct.toFixed(2)}%)`;
+          tooltip.classList.add("visible");
+        }
+
+        hoverZone.addEventListener("mousemove", (e) => updateHover(e.clientX));
+        hoverZone.addEventListener("touchmove", (e) => {
+          if (e.touches && e.touches[0]) updateHover(e.touches[0].clientX);
+        }, { passive: true });
+        hoverZone.addEventListener("mouseleave", () => {
+          hoverLine.setAttribute("opacity", "0");
+          hoverDot.setAttribute("opacity", "0");
+          tooltip.classList.remove("visible");
+        });
       }
 
       function renderRow(item, extraLabel) {

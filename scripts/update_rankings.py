@@ -620,6 +620,51 @@ async def fetch_mfapi_history(
     return scheme_code, []
 
 
+def compute_top10_average_index(
+    top_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
+    cache: dict[str, list[list[Any]]],
+    trading_days: int,
+) -> list[list[Any]]:
+    """Compute equal-weighted Top-10 index series (base 100) over the window."""
+    if not top_candidates:
+        return []
+
+    fund_series: list[dict[str, float]] = []
+    all_dates: set[str] = set()
+
+    for _, _, snap, _, _ in top_candidates:
+        history = cache.get(snap.scheme_code, [])
+        if len(history) < trading_days + 1:
+            continue
+        window = history[-1 - trading_days :]
+        base_nav = window[0][1]
+        if base_nav <= 0:
+            continue
+        normalized: dict[str, float] = {}
+        for d_str, nav in window:
+            normalized[d_str] = (nav / base_nav) * 100.0
+            all_dates.add(d_str)
+        fund_series.append(normalized)
+
+    if not fund_series or not all_dates:
+        return []
+
+    sorted_dates = sorted(all_dates)
+    last_known: list[float] = [100.0] * len(fund_series)
+    result: list[list[Any]] = []
+
+    for d_str in sorted_dates:
+        total = 0.0
+        for idx, series in enumerate(fund_series):
+            if d_str in series:
+                last_known[idx] = series[d_str]
+            total += last_known[idx]
+        avg_val = total / len(fund_series)
+        result.append([d_str, round(avg_val, 2)])
+
+    return result
+
+
 def compute_rankings(
     schemes: dict[str, SchemeSnapshot],
     cache: dict[str, list[list[Any]]],
@@ -658,6 +703,7 @@ def compute_rankings(
         ]
 
         rankings_by_horizon: dict[str, list[dict[str, Any]]] = {}
+        charts_by_horizon: dict[str, list[list[Any]]] = {}
         counts_by_horizon: dict[str, int] = {}
 
         for horizon_key, _, trading_days in HORIZONS:
@@ -678,6 +724,7 @@ def compute_rankings(
             # Sort descending by return, ascending by clean name for deterministic ties
             candidates.sort(key=lambda item: (-item[0], item[1]))
             counts_by_horizon[horizon_key] = len(candidates)
+            top_candidates = candidates[:TOP_N]
 
             rankings_by_horizon[horizon_key] = [
                 {
@@ -690,9 +737,12 @@ def compute_rankings(
                     "base_date": base_date,
                 }
                 for rank, (ret_pct, _, snap, base_date, latest_nav) in enumerate(
-                    candidates[:TOP_N], start=1
+                    top_candidates, start=1
                 )
             ]
+            charts_by_horizon[horizon_key] = compute_top10_average_index(
+                top_candidates, cache, trading_days
+            )
 
         category_results.append(
             {
@@ -703,6 +753,7 @@ def compute_rankings(
                 "eligible_schemes": len(fresh_schemes),
                 "counts": counts_by_horizon,
                 "rankings": rankings_by_horizon,
+                "charts": charts_by_horizon,
             }
         )
 
