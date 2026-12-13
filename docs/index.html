@@ -721,6 +721,7 @@
       gap: 6px;
     }
 
+    @media (max-width: 680px) {
       .controls-bottom {
         align-items: stretch;
       }
@@ -996,7 +997,6 @@
             if (catsInGroup.length > 0) {
               state.selectedCategoryId = catsInGroup[0].id;
             }
-            state.selectedFundCodes = [];
             state.currentPage = 1;
             renderGroupTabs();
             renderCategorySelect();
@@ -1175,15 +1175,6 @@
               }
             } else {
               state.selectedFundCodes = state.selectedFundCodes.filter((c) => c !== code);
-            }
-            const category = state.data.categories.find(
-              (c) => c.id === state.selectedCategoryId
-            );
-            const horizonMeta = (state.data.metadata.horizons || []).find(
-              (h) => h.key === state.selectedHorizon
-            );
-            if (category) {
-              renderChart(category, horizonMeta ? horizonMeta.trading_days : "");
             }
             renderLeaderboard();
           });
@@ -1494,7 +1485,6 @@
 
       el.categorySelect.addEventListener("change", (e) => {
         state.selectedCategoryId = e.target.value;
-        state.selectedFundCodes = [];
         state.currentPage = 1;
         renderLeaderboard();
       });
