@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-13T10:57:52Z",
+    "latest_nav_date": "",
+    "lookback_days": 14,
+    "total_schemes_tracked": 0,
+    "total_categories": 0,
+    "horizons": [
+      {
+        "key": "1W",
+        "label": "1 Week",
+        "trading_days": 5
+      },
+      {
+        "key": "1M",
+        "label": "1 Month",
+        "trading_days": 21
+      },
+      {
+        "key": "1Q",
+        "label": "1 Quarter",
+        "trading_days": 63
+      },
+      {
+        "key": "1Y",
+        "label": "1 Year",
+        "trading_days": 252
+      }
+    ],
+    "groups": [
+      "Equity",
+      "Hybrid",
+      "Debt",
+      "Index & Solution"
+    ]
+  },
+  "categories": []
+}
