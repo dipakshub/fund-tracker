@@ -169,12 +169,16 @@ class TestHistoryAndRankings(unittest.TestCase):
         self.assertEqual(small_cap["rankings"]["1Y"][0]["return_pct"], 100.0)
         self.assertEqual(small_cap["rankings"]["1Y"][0]["rank"], 1)
 
-        # Verify Top-10 average index chart series (Base 100)
+        # Verify Top-10 average index chart series (Base 100) and per-fund series
         chart_1y = small_cap["charts"]["1Y"]
         self.assertEqual(len(chart_1y), 253)
         self.assertEqual(chart_1y[0][1], 100.0)
         # Alpha Fund 1..10 have returns 10%, 20%, ..., 100% -> average 55% -> index 155.0
         self.assertEqual(chart_1y[-1][1], 155.0)
+        top_fund_series = small_cap["rankings"]["1Y"][0]["series"]
+        self.assertEqual(len(top_fund_series), 253)
+        self.assertEqual(top_fund_series[0], 100.0)
+        self.assertEqual(top_fund_series[-1], 200.0)
 
     def test_gzip_cache_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

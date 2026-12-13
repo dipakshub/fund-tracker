@@ -330,6 +330,30 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
     .chart-container {
       position: relative;
       width: 100%;
@@ -420,6 +444,27 @@
       padding: 11px 18px;
       background: var(--surface-muted);
       border-bottom: 1px solid var(--border);
+    }
+
+    thead th.col-check {
+      width: 44px;
+      text-align: center;
+      padding-left: 12px;
+      padding-right: 6px;
+    }
+
+    td.check-cell {
+      text-align: center;
+      padding-left: 12px;
+      padding-right: 6px;
+    }
+
+    .fund-check {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
     }
 
     thead th.col-rank {
@@ -599,6 +644,7 @@
         </div>
         <div class="chart-stat" id="chartStat">—</div>
       </div>
+      <div class="chart-legend" id="chartLegend"></div>
       <div class="chart-container" id="chartContainer">
         <div class="chart-empty">Loading chart...</div>
       </div>
@@ -613,6 +659,7 @@
         <table>
           <thead>
             <tr>
+              <th class="col-check" title="Plot fund on chart">Plot</th>
               <th class="col-rank">Rank</th>
               <th>Fund Name</th>
               <th class="col-return">Trailing Return</th>
@@ -620,7 +667,7 @@
           </thead>
           <tbody id="leaderboardBody">
             <tr>
-              <td colspan="3" class="empty-state">Loading mutual fund data...</td>
+              <td colspan="4" class="empty-state">Loading mutual fund data...</td>
             </tr>
           </tbody>
         </table>
@@ -639,12 +686,15 @@
 
   <script>
     (function () {
+      const OVERLAY_COLORS = ["#3b82f6", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4", "#f97316"];
+
       const state = {
         data: null,
         selectedGroup: "Equity",
         selectedCategoryId: "small-cap",
         selectedHorizon: "1W",
         searchQuery: "",
+        selectedFundCodes: [],
       };
 
       const el = {
@@ -662,6 +712,7 @@
         chartTitle: document.getElementById("chartTitle"),
         chartSubtitle: document.getElementById("chartSubtitle"),
         chartStat: document.getElementById("chartStat"),
+        chartLegend: document.getElementById("chartLegend"),
         chartContainer: document.getElementById("chartContainer"),
         themeToggle: document.getElementById("themeToggle"),
         themeIcon: document.getElementById("themeIcon"),
@@ -748,6 +799,7 @@
             if (catsInGroup.length > 0) {
               state.selectedCategoryId = catsInGroup[0].id;
             }
+            state.selectedFundCodes = [];
             renderGroupTabs();
             renderCategorySelect();
             renderLeaderboard();
@@ -823,13 +875,14 @@
           el.boardMeta.textContent = `${matches.length} matching Top-10 entries across all categories`;
 
           if (matches.length === 0) {
-            el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No funds in Top 10 leaderboards matched "${escapeHtml(state.searchQuery)}".</td></tr>`;
+            el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No funds in Top 10 leaderboards matched "${escapeHtml(state.searchQuery)}".</td></tr>`;
             return;
           }
 
           el.leaderboardBody.innerHTML = matches
             .map((item) => renderRow(item, `${item.categoryName} · #${item.rank} in category`))
             .join("");
+          bindRowCheckboxes();
           return;
         }
 
@@ -839,7 +892,7 @@
         if (!category) {
           el.boardTitle.textContent = "No Category Selected";
           el.boardMeta.textContent = "";
-          el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No category data available.</td></tr>`;
+          el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No category data available.</td></tr>`;
           return;
         }
 
@@ -856,11 +909,37 @@
         renderChart(category, tradingDays);
 
         if (rows.length === 0) {
-          el.leaderboardBody.innerHTML = `<tr><td colspan="3" class="empty-state">No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.</td></tr>`;
+          el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.</td></tr>`;
           return;
         }
 
         el.leaderboardBody.innerHTML = rows.map((item) => renderRow(item, null)).join("");
+        bindRowCheckboxes();
+      }
+
+      function bindRowCheckboxes() {
+        el.leaderboardBody.querySelectorAll(".fund-check").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const code = cb.dataset.code;
+            if (cb.checked) {
+              if (!state.selectedFundCodes.includes(code)) {
+                state.selectedFundCodes.push(code);
+              }
+            } else {
+              state.selectedFundCodes = state.selectedFundCodes.filter((c) => c !== code);
+            }
+            const category = state.data.categories.find(
+              (c) => c.id === state.selectedCategoryId
+            );
+            const horizonMeta = (state.data.metadata.horizons || []).find(
+              (h) => h.key === state.selectedHorizon
+            );
+            if (category) {
+              renderChart(category, horizonMeta ? horizonMeta.trading_days : "");
+            }
+            renderLeaderboard();
+          });
+        });
       }
 
       function formatShortDate(isoDate) {
@@ -876,6 +955,7 @@
 
         if (series.length < 2) {
           el.chartStat.textContent = "—";
+          el.chartLegend.innerHTML = "";
           el.chartContainer.innerHTML = `<div class="chart-empty">Not enough historical points to plot ${escapeHtml(state.selectedHorizon)} chart.</div>`;
           return;
         }
@@ -889,6 +969,32 @@
 
         el.chartStat.innerHTML = `<span style="color:${strokeColor}">${sign}${deltaPct.toFixed(2)}% (Index ${lastVal.toFixed(2)})</span>`;
 
+        // Collect selected overlay funds from current category & horizon
+        const rows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
+        const overlays = [];
+        state.selectedFundCodes.forEach((code, idx) => {
+          const item = rows.find((r) => r.scheme_code === code);
+          if (item && Array.isArray(item.series) && item.series.length === series.length) {
+            overlays.push({
+              code,
+              name: item.name,
+              color: OVERLAY_COLORS[idx % OVERLAY_COLORS.length],
+              pctSeries: item.series.map((v) => v - 100.0),
+              returnPct: item.return_pct,
+            });
+          }
+        });
+
+        // Legend strip
+        const avgLegend = `<span class="legend-item"><span class="legend-dot" style="background:${strokeColor}"></span>Top 10 Avg (${sign}${deltaPct.toFixed(2)}%)</span>`;
+        const overlayLegends = overlays
+          .map((ov) => {
+            const ovSign = ov.returnPct >= 0 ? "+" : "";
+            return `<span class="legend-item"><span class="legend-dot" style="background:${ov.color}"></span>${escapeHtml(ov.name)} (${ovSign}${ov.returnPct.toFixed(2)}%)</span>`;
+          })
+          .join("");
+        el.chartLegend.innerHTML = avgLegend + overlayLegends;
+
         const W = 800;
         const H = 210;
         const padL = 56;
@@ -899,9 +1005,13 @@
         const plotH = H - padT - padB;
 
         const pctSeries = series.map((p) => [p[0], p[1] - 100.0, p[1]]);
-        const pctVals = pctSeries.map((p) => p[1]);
-        let minP = Math.min(0, ...pctVals);
-        let maxP = Math.max(0, ...pctVals);
+        const allPctVals = pctSeries.map((p) => p[1]);
+        overlays.forEach((ov) => {
+          ov.pctSeries.forEach((v) => allPctVals.push(v));
+        });
+
+        let minP = Math.min(0, ...allPctVals);
+        let maxP = Math.max(0, ...allPctVals);
         const rawSpan = maxP - minP || 1;
         minP -= rawSpan * 0.12;
         maxP += rawSpan * 0.15;
@@ -914,6 +1024,24 @@
           .map((pt, i) => `${i === 0 ? "M" : "L"}${pt[0].toFixed(2)},${pt[1].toFixed(2)}`)
           .join(" ");
         const areaPath = `${linePath} L${points[points.length - 1][0].toFixed(2)},${(padT + plotH).toFixed(2)} L${points[0][0].toFixed(2)},${(padT + plotH).toFixed(2)} Z`;
+
+        const overlayPathsMarkup = overlays
+          .map((ov) => {
+            const pathD = ov.pctSeries
+              .map((v, i) => `${i === 0 ? "M" : "L"}${xFor(i).toFixed(2)},${yFor(v).toFixed(2)}`)
+              .join(" ");
+            const dots =
+              points.length <= 10
+                ? ov.pctSeries
+                    .map(
+                      (v, i) =>
+                        `<circle cx="${xFor(i).toFixed(2)}" cy="${yFor(v).toFixed(2)}" r="3.5" fill="${ov.color}" stroke="var(--surface)" stroke-width="1.5" />`
+                    )
+                    .join("")
+                : "";
+            return `<path d="${pathD}" fill="none" stroke="${ov.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />${dots}`;
+          })
+          .join("");
 
         // Evenly spaced Y-axis percentage ticks (4 intervals = 5 lines)
         const yTicks = [];
@@ -984,6 +1112,7 @@
             ${zeroLineMarkup}
             <path d="${areaPath}" fill="${fillColor}" />
             <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+            ${overlayPathsMarkup}
             ${pointMarkersMarkup}
             <line id="hoverLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
             <circle id="hoverDot" cx="0" cy="0" r="5" fill="${strokeColor}" stroke="var(--surface)" stroke-width="2" opacity="0" />
@@ -1015,7 +1144,15 @@
 
           const dPct = pt[3];
           const dSign = dPct >= 0 ? "+" : "";
-          tooltip.textContent = `${formatShortDate(pt[2])} · ${dSign}${dPct.toFixed(2)}% (Index ${pt[4].toFixed(2)})`;
+          const parts = [`${formatShortDate(pt[2])} · Avg ${dSign}${dPct.toFixed(2)}%`];
+          overlays.forEach((ov) => {
+            const ovPct = ov.pctSeries[idx];
+            if (typeof ovPct === "number") {
+              const ovSign = ovPct >= 0 ? "+" : "";
+              parts.push(`${ov.name.split(" ")[0]} ${ovSign}${ovPct.toFixed(2)}%`);
+            }
+          });
+          tooltip.textContent = parts.join(" | ");
           tooltip.classList.add("visible");
         }
 
@@ -1042,8 +1179,19 @@
         ];
         if (extraLabel) subParts.unshift(extraLabel);
 
+        const selIdx = state.selectedFundCodes.indexOf(item.scheme_code);
+        const isChecked = selIdx !== -1;
+        const colorStyle = isChecked
+          ? `style="accent-color:${OVERLAY_COLORS[selIdx % OVERLAY_COLORS.length]}"`
+          : "";
+        const hasSeries = Array.isArray(item.series) && item.series.length >= 2;
+        const disabledAttr = hasSeries ? "" : "disabled title=\"Re-run workflow to enable chart overlay\"";
+
         return `
           <tr>
+            <td class="check-cell">
+              <input type="checkbox" class="fund-check" data-code="${escapeHtml(item.scheme_code)}" ${isChecked ? "checked" : ""} ${colorStyle} ${disabledAttr} aria-label="Plot ${escapeHtml(item.name)} on chart" />
+            </td>
             <td><span class="rank-pill ${rankClass}">#${item.rank}</span></td>
             <td>
               <div class="fund-name">${escapeHtml(item.name)}</div>
@@ -1058,6 +1206,7 @@
 
       el.categorySelect.addEventListener("change", (e) => {
         state.selectedCategoryId = e.target.value;
+        state.selectedFundCodes = [];
         renderLeaderboard();
       });
 

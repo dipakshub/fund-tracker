@@ -624,12 +624,12 @@ def compute_top10_average_index(
     top_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
     cache: dict[str, list[list[Any]]],
     trading_days: int,
-) -> list[list[Any]]:
-    """Compute equal-weighted Top-10 index series (base 100) over the window."""
+) -> tuple[list[list[Any]], dict[str, list[float]]]:
+    """Compute equal-weighted Top-10 index series (base 100) and aligned per-fund series."""
     if not top_candidates:
-        return []
+        return [], {}
 
-    fund_series: list[dict[str, float]] = []
+    fund_series: list[tuple[str, dict[str, float]]] = []
     all_dates: set[str] = set()
 
     for _, _, snap, _, _ in top_candidates:
@@ -644,25 +644,28 @@ def compute_top10_average_index(
         for d_str, nav in window:
             normalized[d_str] = (nav / base_nav) * 100.0
             all_dates.add(d_str)
-        fund_series.append(normalized)
+        fund_series.append((snap.scheme_code, normalized))
 
     if not fund_series or not all_dates:
-        return []
+        return [], {}
 
     sorted_dates = sorted(all_dates)
     last_known: list[float] = [100.0] * len(fund_series)
-    result: list[list[Any]] = []
+    avg_result: list[list[Any]] = []
+    per_fund: dict[str, list[float]] = {code: [] for code, _ in fund_series}
 
     for d_str in sorted_dates:
         total = 0.0
-        for idx, series in enumerate(fund_series):
+        for idx, (code, series) in enumerate(fund_series):
             if d_str in series:
                 last_known[idx] = series[d_str]
-            total += last_known[idx]
+            val = last_known[idx]
+            per_fund[code].append(round(val, 2))
+            total += val
         avg_val = total / len(fund_series)
-        result.append([d_str, round(avg_val, 2)])
+        avg_result.append([d_str, round(avg_val, 2)])
 
-    return result
+    return avg_result, per_fund
 
 
 def compute_rankings(
@@ -726,6 +729,9 @@ def compute_rankings(
             counts_by_horizon[horizon_key] = len(candidates)
             top_candidates = candidates[:TOP_N]
 
+            avg_chart, per_fund_series = compute_top10_average_index(
+                top_candidates, cache, trading_days
+            )
             rankings_by_horizon[horizon_key] = [
                 {
                     "rank": rank,
@@ -735,14 +741,13 @@ def compute_rankings(
                     "latest_nav": round(latest_nav, 4),
                     "latest_date": snap.iso_date,
                     "base_date": base_date,
+                    "series": per_fund_series.get(snap.scheme_code, []),
                 }
                 for rank, (ret_pct, _, snap, base_date, latest_nav) in enumerate(
                     top_candidates, start=1
                 )
             ]
-            charts_by_horizon[horizon_key] = compute_top10_average_index(
-                top_candidates, cache, trading_days
-            )
+            charts_by_horizon[horizon_key] = avg_chart
 
         category_results.append(
             {
