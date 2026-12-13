@@ -111,8 +111,8 @@ class TestHistoryAndRankings(unittest.TestCase):
         self.assertEqual(merged[-1], ["2025-01-25", 105.0])
         self.assertEqual(merged[0][0], "2025-01-11")
 
-        # Verify default cap constant is 265
-        self.assertEqual(MAX_HISTORY_ENTRIES, 265)
+        # Verify default cap constant is 1280 (supports up to 5Y = 1260 trading days)
+        self.assertEqual(MAX_HISTORY_ENTRIES, 1280)
 
     def test_compute_rankings_windows_and_staleness(self) -> None:
         # Build 12 schemes in Small Cap to verify Top 10 cap, newer fund eligibility, and staleness
@@ -153,16 +153,28 @@ class TestHistoryAndRankings(unittest.TestCase):
             cache[code] = history
 
         schemes = parse_amfi_nav_text("\n".join(lines))
-        rankings = compute_rankings(schemes, cache, lookback_days=400)
+        fund_meta = {
+            "100001": {"expense_ratio": 0.45, "aum_cr": 500.0},
+            "100010": {"expense_ratio": 0.90, "aum_cr": 20000.0},
+            # Newcomer (rank #11 in 1W) has extreme low/high values -> must be included in category ranges!
+            "100012": {"expense_ratio": 0.25, "aum_cr": 45000.0},
+        }
+        rankings = compute_rankings(schemes, cache, lookback_days=1850, fund_meta=fund_meta)
 
         self.assertEqual(rankings["metadata"]["total_categories"], 1)
+        horizon_keys = [h["key"] for h in rankings["metadata"]["horizons"]]
+        self.assertEqual(horizon_keys, ["1W", "1M", "1Q", "1Y", "3Y", "5Y"])
+
         small_cap = rankings["categories"][0]
         self.assertEqual(small_cap["id"], "small-cap")
         # Stale fund excluded -> 11 fresh schemes
         self.assertEqual(small_cap["eligible_schemes"], 11)
-        # 1W has 11 eligible (10 full + 1 newcomer), Top 10 returned
+        # 1W has all 11 eligible schemes returned (pagination/search can see ranks #11+)
         self.assertEqual(small_cap["counts"]["1W"], 11)
-        self.assertEqual(len(small_cap["rankings"]["1W"]), 10)
+        self.assertEqual(len(small_cap["rankings"]["1W"]), 11)
+        # Category ranges consider ALL fresh schemes (including rank #11)
+        self.assertEqual(small_cap["ranges"]["expense_ratio"], {"min": 0.25, "max": 0.90})
+        self.assertEqual(small_cap["ranges"]["aum_cr"], {"min": 500.0, "max": 45000.0})
         # 1Y has only 10 eligible (newcomer excluded)
         self.assertEqual(small_cap["counts"]["1Y"], 10)
         self.assertEqual(small_cap["rankings"]["1Y"][0]["name"], "Alpha Fund 10")

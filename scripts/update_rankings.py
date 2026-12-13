@@ -25,13 +25,14 @@ if TYPE_CHECKING:
 
 AMFI_NAV_URL = "https://www.amfiindia.com/spages/NAVAll.txt"
 MFAPI_SCHEME_URL = "https://api.mfapi.in/mf/{scheme_code}"
+KUVERA_ISIN_URL = "https://mf.captnemo.in/kuvera/{isin}"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-MAX_HISTORY_ENTRIES = 265
+MAX_HISTORY_ENTRIES = 1280
 STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
-DEFAULT_LOOKBACK_DAYS = 400
+DEFAULT_LOOKBACK_DAYS = 1850
 DEFAULT_CONCURRENCY = 16
 DEFAULT_ENABLED_CATEGORIES: frozenset[str] = frozenset({"large-cap", "mid-cap", "small-cap"})
 
@@ -40,6 +41,8 @@ HORIZONS: list[tuple[str, str, int]] = [
     ("1M", "1 Month", 21),
     ("1Q", "1 Quarter", 63),
     ("1Y", "1 Year", 252),
+    ("3Y", "3 Years", 756),
+    ("5Y", "5 Years", 1260),
 ]
 
 GROUP_ORDER = ["Equity", "Hybrid", "Debt", "Index & Solution"]
@@ -377,6 +380,7 @@ class SchemeSnapshot:
     category_order: int
     nav: float
     iso_date: str
+    isin_growth: str = ""
 
 
 def normalize_category_header(line: str) -> tuple[str, str, str, int] | None:
@@ -461,6 +465,7 @@ def parse_amfi_nav_text(
         parts = line.split(";")
         if len(parts) >= 8:
             scheme_code = parts[0].strip()
+            isin_growth = parts[1].strip()
             raw_name = parts[3].strip()
             plan = parts[4].strip()
             option = parts[5].strip()
@@ -469,12 +474,16 @@ def parse_amfi_nav_text(
             eligibility_text = f"{raw_name} - {plan} - {option}"
         elif len(parts) >= 6:
             scheme_code = parts[0].strip()
+            isin_growth = parts[1].strip()
             raw_name = parts[3].strip()
             nav_str = parts[4].strip()
             date_str = parts[5].strip()
             eligibility_text = raw_name
         else:
             continue
+
+        if isin_growth == "-":
+            isin_growth = ""
 
         if not scheme_code.isdigit():
             continue
@@ -504,6 +513,7 @@ def parse_amfi_nav_text(
             category_order=cat_order,
             nav=nav,
             iso_date=iso_date,
+            isin_growth=isin_growth,
         )
 
     return schemes
@@ -548,6 +558,20 @@ def load_history_cache(path: Path) -> dict[str, list[list[Any]]]:
             }
     except (OSError, json.JSONDecodeError) as exc:
         logger.warning("Failed to load cache at %s (%s); starting fresh.", path, exc)
+    return {}
+
+
+def load_fund_meta_cache(path: Path) -> dict[str, dict[str, Any]]:
+    """Load cached fund metadata (expense_ratio, aum_cr) keyed by scheme_code."""
+    if not path.exists():
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        if isinstance(data, dict):
+            return {str(k): v for k, v in data.items() if isinstance(v, dict)}
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Failed to load fund meta cache at %s (%s); starting fresh.", path, exc)
     return {}
 
 
@@ -620,16 +644,68 @@ async def fetch_mfapi_history(
     return scheme_code, []
 
 
+async def fetch_kuvera_metadata(
+    session: Any,
+    semaphore: asyncio.Semaphore,
+    scheme_code: str,
+    isin: str,
+) -> tuple[str, dict[str, Any]]:
+    """Fetch expense_ratio and AUM (in Cr) by ISIN from Captnemo Kuvera mirror."""
+    import aiohttp
+
+    if not isin:
+        return scheme_code, {}
+    url = KUVERA_ISIN_URL.format(isin=isin)
+    async with semaphore:
+        for attempt in range(2):
+            try:
+                async with session.get(url) as resp:
+                    if resp.status == 404:
+                        return scheme_code, {}
+                    if resp.status == 429 or resp.status >= 500:
+                        await asyncio.sleep(1.0 * (2**attempt))
+                        continue
+                    resp.raise_for_status()
+                    payload = await resp.json(content_type=None)
+                    item = payload[0] if isinstance(payload, list) and payload else payload
+                    if not isinstance(item, dict):
+                        return scheme_code, {}
+                    meta: dict[str, Any] = {}
+                    raw_er = item.get("expense_ratio")
+                    if raw_er is not None and str(raw_er).strip() != "":
+                        try:
+                            er_val = float(raw_er)
+                            if er_val >= 0:
+                                meta["expense_ratio"] = round(er_val, 2)
+                        except (TypeError, ValueError):
+                            pass
+                    raw_aum = item.get("aum")
+                    if raw_aum is not None and str(raw_aum).strip() != "":
+                        try:
+                            # Kuvera AUM is reported in INR Lakhs -> convert to Crores
+                            aum_val = float(raw_aum) / 100.0
+                            if aum_val >= 0:
+                                meta["aum_cr"] = round(aum_val, 1)
+                        except (TypeError, ValueError):
+                            pass
+                    return scheme_code, meta
+            except (aiohttp.ClientError, asyncio.TimeoutError, json.JSONDecodeError):
+                if attempt == 0:
+                    await asyncio.sleep(1.0)
+    return scheme_code, {}
+
+
 def compute_top10_average_index(
     top_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
+    all_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
     cache: dict[str, list[list[Any]]],
     trading_days: int,
 ) -> tuple[list[list[Any]], dict[str, list[float]]]:
-    """Compute equal-weighted Top-10 index series (base 100) and aligned per-fund series."""
+    """Compute Top-10 equal-weighted index (base 100) and aligned series for all candidates."""
     if not top_candidates:
         return [], {}
 
-    fund_series: list[tuple[str, dict[str, float]]] = []
+    top_series: list[dict[str, float]] = []
     all_dates: set[str] = set()
 
     for _, _, snap, _, _ in top_candidates:
@@ -644,26 +720,42 @@ def compute_top10_average_index(
         for d_str, nav in window:
             normalized[d_str] = (nav / base_nav) * 100.0
             all_dates.add(d_str)
-        fund_series.append((snap.scheme_code, normalized))
+        top_series.append(normalized)
 
-    if not fund_series or not all_dates:
+    if not top_series or not all_dates:
         return [], {}
 
     sorted_dates = sorted(all_dates)
-    last_known: list[float] = [100.0] * len(fund_series)
+    last_known_top: list[float] = [100.0] * len(top_series)
     avg_result: list[list[Any]] = []
-    per_fund: dict[str, list[float]] = {code: [] for code, _ in fund_series}
 
     for d_str in sorted_dates:
         total = 0.0
-        for idx, (code, series) in enumerate(fund_series):
+        for idx, series in enumerate(top_series):
             if d_str in series:
-                last_known[idx] = series[d_str]
-            val = last_known[idx]
-            per_fund[code].append(round(val, 2))
-            total += val
-        avg_val = total / len(fund_series)
+                last_known_top[idx] = series[d_str]
+            total += last_known_top[idx]
+        avg_val = total / len(top_series)
         avg_result.append([d_str, round(avg_val, 2)])
+
+    # Align every ranked candidate's normalized series to sorted_dates for chart overlay
+    per_fund: dict[str, list[float]] = {}
+    for _, _, snap, _, _ in all_candidates:
+        history = cache.get(snap.scheme_code, [])
+        if len(history) < trading_days + 1:
+            continue
+        window = history[-1 - trading_days :]
+        base_nav = window[0][1]
+        if base_nav <= 0:
+            continue
+        by_date = {d_str: (nav / base_nav) * 100.0 for d_str, nav in window}
+        last_val = 100.0
+        aligned: list[float] = []
+        for d_str in sorted_dates:
+            if d_str in by_date:
+                last_val = by_date[d_str]
+            aligned.append(round(last_val, 2))
+        per_fund[snap.scheme_code] = aligned
 
     return avg_result, per_fund
 
@@ -673,9 +765,11 @@ def compute_rankings(
     cache: dict[str, list[list[Any]]],
     lookback_days: int,
     generated_at: datetime | None = None,
+    fund_meta: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Compute Top 10 leaderboards per SEBI category and trailing horizon."""
+    """Compute leaderboards per SEBI category and trailing horizon."""
     now_utc = generated_at or datetime.now(timezone.utc)
+    meta_map = fund_meta or {}
 
     by_category: dict[str, list[SchemeSnapshot]] = {}
     for snap in schemes.values():
@@ -705,6 +799,26 @@ def compute_rankings(
             if (cat_newest_dt - date.fromisoformat(s.iso_date)).days <= STALE_DAYS_THRESHOLD
         ]
 
+        # Category-wide low/high ranges across all fresh schemes in this category
+        er_values = [
+            meta_map[s.scheme_code]["expense_ratio"]
+            for s in fresh_schemes
+            if s.scheme_code in meta_map and "expense_ratio" in meta_map[s.scheme_code]
+        ]
+        aum_values = [
+            meta_map[s.scheme_code]["aum_cr"]
+            for s in fresh_schemes
+            if s.scheme_code in meta_map and "aum_cr" in meta_map[s.scheme_code]
+        ]
+        category_ranges = {
+            "expense_ratio": (
+                {"min": min(er_values), "max": max(er_values)} if er_values else None
+            ),
+            "aum_cr": (
+                {"min": min(aum_values), "max": max(aum_values)} if aum_values else None
+            ),
+        }
+
         rankings_by_horizon: dict[str, list[dict[str, Any]]] = {}
         charts_by_horizon: dict[str, list[list[Any]]] = {}
         counts_by_horizon: dict[str, int] = {}
@@ -730,7 +844,7 @@ def compute_rankings(
             top_candidates = candidates[:TOP_N]
 
             avg_chart, per_fund_series = compute_top10_average_index(
-                top_candidates, cache, trading_days
+                top_candidates, candidates, cache, trading_days
             )
             rankings_by_horizon[horizon_key] = [
                 {
@@ -741,10 +855,12 @@ def compute_rankings(
                     "latest_nav": round(latest_nav, 4),
                     "latest_date": snap.iso_date,
                     "base_date": base_date,
+                    "expense_ratio": meta_map.get(snap.scheme_code, {}).get("expense_ratio"),
+                    "aum_cr": meta_map.get(snap.scheme_code, {}).get("aum_cr"),
                     "series": per_fund_series.get(snap.scheme_code, []),
                 }
                 for rank, (ret_pct, _, snap, base_date, latest_nav) in enumerate(
-                    top_candidates, start=1
+                    candidates, start=1
                 )
             ]
             charts_by_horizon[horizon_key] = avg_chart
@@ -756,6 +872,7 @@ def compute_rankings(
                 "group": cat_meta.group,
                 "latest_nav_date": cat_newest_iso,
                 "eligible_schemes": len(fresh_schemes),
+                "ranges": category_ranges,
                 "counts": counts_by_horizon,
                 "rankings": rankings_by_horizon,
                 "charts": charts_by_horizon,
@@ -790,6 +907,7 @@ async def run_pipeline(
     import aiohttp
 
     cache_path = repo_root / "docs" / "data" / "history_cache.json.gz"
+    meta_cache_path = repo_root / "docs" / "data" / "fund_meta_cache.json"
     rankings_path = repo_root / "docs" / "data" / "rankings.json"
 
     now_ist = datetime.now(IST)
@@ -858,7 +976,36 @@ async def run_pipeline(
             "Saved history cache (%d schemes) to %s.", len(updated_cache), cache_path
         )
 
-        rankings = compute_rankings(schemes, updated_cache, lookback_days=lookback_days)
+        # Fetch / refresh expense ratio and AUM metadata for active schemes
+        fund_meta = load_fund_meta_cache(meta_cache_path)
+        meta_targets = [
+            (code, snap.isin_growth)
+            for code, snap in schemes.items()
+            if snap.isin_growth and (do_full_sync or code not in fund_meta)
+        ]
+        if meta_targets:
+            logger.info("Fetching fund metadata (expense ratio & AUM) for %d schemes...", len(meta_targets))
+            meta_sem = asyncio.Semaphore(concurrency)
+            meta_tasks = [
+                fetch_kuvera_metadata(session, meta_sem, code, isin)
+                for code, isin in meta_targets
+            ]
+            for coro in asyncio.as_completed(meta_tasks):
+                code, info = await coro
+                if info:
+                    fund_meta[code] = info
+
+        pruned_meta = {
+            code: fund_meta[code]
+            for code in schemes
+            if code in fund_meta
+        }
+        save_json_atomic(meta_cache_path, pruned_meta, gzipped=False)
+        logger.info("Saved fund metadata cache (%d schemes) to %s.", len(pruned_meta), meta_cache_path)
+
+        rankings = compute_rankings(
+            schemes, updated_cache, lookback_days=lookback_days, fund_meta=pruned_meta
+        )
         save_json_atomic(rankings_path, rankings, gzipped=False)
         logger.info(
             "Saved rankings (%d categories) to %s.",

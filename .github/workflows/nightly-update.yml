@@ -16,9 +16,9 @@ on:
         default: false
         type: boolean
       lookback_days:
-        description: 'Historical calendar days for backfill (14 for Phase 1 MVP, 400 for Phase 2)'
+        description: 'Historical calendar days for backfill (14 for Phase 1 MVP, 1850 for 5Y)'
         required: false
-        default: '400'
+        default: '1850'
         type: string
 
 permissions:
@@ -47,14 +47,14 @@ jobs:
       - name: Run AMFI & MFapi.in ranking update
         env:
           FORCE_FULL_SYNC: ${{ github.event.inputs.force_full_sync || (github.event.schedule == '0 3 * * 0' && 'true') || 'false' }}
-          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '400' }}
+          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '1850' }}
         run: python scripts/update_rankings.py
 
       - name: Commit and push updated data artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/history_cache.json.gz docs/data/rankings.json
+          git add docs/data/history_cache.json.gz docs/data/fund_meta_cache.json docs/data/rankings.json
           if git diff --staged --quiet; then
             echo "No changes in docs/data; skipping commit."
           else

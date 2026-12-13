@@ -252,15 +252,62 @@
     }
 
     .controls-bottom {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
       gap: 12px;
     }
 
-    @media (max-width: 680px) {
-      .controls-bottom {
-        grid-template-columns: 1fr;
-      }
+    .controls-bottom .field-group {
+      flex: 1 1 260px;
+    }
+
+    .selection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selection-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sel-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
     .field-group {
@@ -468,12 +515,119 @@
     }
 
     thead th.col-rank {
-      width: 76px;
+      width: 68px;
+    }
+
+    thead th.col-fund {
+      min-width: 240px;
+    }
+
+    .th-fund-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .th-search {
+      flex: 1 1 170px;
+      max-width: 260px;
+      padding: 5px 10px !important;
+      font-size: 0.8rem !important;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+      border-radius: 7px !important;
+    }
+
+    thead th.col-range {
+      width: 165px;
     }
 
     thead th.col-return {
-      width: 150px;
+      width: 125px;
       text-align: right;
+    }
+
+    /* Range Bar (Expense Ratio & Fund Size) */
+    .range-widget {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 132px;
+    }
+
+    .range-val {
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .range-track-wrap {
+      position: relative;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .range-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #eab308 50%, #ef4444 100%);
+      opacity: 0.82;
+    }
+
+    .range-dot {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .range-na {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-size-select {
+      width: auto !important;
+      padding: 5px 8px !important;
+      font-size: 0.8rem !important;
     }
 
     tbody tr {
@@ -567,15 +721,23 @@
       gap: 6px;
     }
 
+      .controls-bottom {
+        align-items: stretch;
+      }
+      .col-range {
+        display: none;
+      }
+    }
+
     @media (max-width: 560px) {
       td, thead th {
-        padding: 11px 12px;
+        padding: 11px 10px;
       }
       thead th.col-rank {
-        width: 58px;
+        width: 54px;
       }
       thead th.col-return {
-        width: 112px;
+        width: 100px;
       }
     }
   </style>
@@ -629,9 +791,12 @@
           <label for="categorySelect">SEBI Category</label>
           <select id="categorySelect"></select>
         </div>
-        <div class="field-group">
-          <label for="searchInput">Filter Fund Name (or search across Top 10s)</label>
-          <input id="searchInput" type="search" placeholder="e.g. Quant, HDFC, Nippon, Parikh..." autocomplete="off" />
+        <div class="selection-bar" aria-label="Chart fund selection shortcuts">
+          <span class="selection-label">Chart Plot:</span>
+          <button type="button" class="mini-btn" id="btnSelectTop3">Top 3</button>
+          <button type="button" class="mini-btn" id="btnSelectTop5">Top 5</button>
+          <button type="button" class="mini-btn" id="btnClearSelection">Clear</button>
+          <span class="sel-count" id="selectionCount">0 plotted</span>
         </div>
       </div>
     </section>
@@ -655,22 +820,43 @@
         <div class="board-title" id="boardTitle">Small Cap · 1W</div>
         <div class="board-meta" id="boardMeta">Loading rankings...</div>
       </div>
-      <div id="tableWrapper">
+      <div id="tableWrapper" style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th class="col-check" title="Plot fund on chart">Plot</th>
               <th class="col-rank">Rank</th>
-              <th>Fund Name</th>
-              <th class="col-return">Trailing Return</th>
+              <th class="col-fund">
+                <div class="th-fund-wrap">
+                  <span>Fund Name</span>
+                  <input id="searchInput" class="th-search" type="search" placeholder="Filter fund name..." autocomplete="off" />
+                </div>
+              </th>
+              <th class="col-range">Expense Ratio</th>
+              <th class="col-range">Fund Size</th>
+              <th class="col-return">Return</th>
             </tr>
           </thead>
           <tbody id="leaderboardBody">
             <tr>
-              <td colspan="4" class="empty-state">Loading mutual fund data...</td>
+              <td colspan="6" class="empty-state">Loading mutual fund data...</td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="pagination-bar" id="paginationBar">
+        <div id="paginationInfo">—</div>
+        <div class="pagination-controls">
+          <label for="pageSizeSelect" style="font-size:0.78rem;">Rows:</label>
+          <select id="pageSizeSelect" class="page-size-select">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="9999">All</option>
+          </select>
+          <button type="button" class="mini-btn" id="btnPrevPage">Prev</button>
+          <span id="pageIndicator" style="font-weight:600;">1 / 1</span>
+          <button type="button" class="mini-btn" id="btnNextPage">Next</button>
+        </div>
       </div>
     </main>
 
@@ -695,6 +881,8 @@
         selectedHorizon: "1W",
         searchQuery: "",
         selectedFundCodes: [],
+        currentPage: 1,
+        pageSize: 10,
       };
 
       const el = {
@@ -702,9 +890,18 @@
         horizonTabs: document.getElementById("horizonTabs"),
         categorySelect: document.getElementById("categorySelect"),
         searchInput: document.getElementById("searchInput"),
+        btnSelectTop3: document.getElementById("btnSelectTop3"),
+        btnSelectTop5: document.getElementById("btnSelectTop5"),
+        btnClearSelection: document.getElementById("btnClearSelection"),
+        selectionCount: document.getElementById("selectionCount"),
         boardTitle: document.getElementById("boardTitle"),
         boardMeta: document.getElementById("boardMeta"),
         leaderboardBody: document.getElementById("leaderboardBody"),
+        paginationInfo: document.getElementById("paginationInfo"),
+        pageSizeSelect: document.getElementById("pageSizeSelect"),
+        btnPrevPage: document.getElementById("btnPrevPage"),
+        pageIndicator: document.getElementById("pageIndicator"),
+        btnNextPage: document.getElementById("btnNextPage"),
         metaNavDate: document.getElementById("metaNavDate"),
         metaSchemes: document.getElementById("metaSchemes"),
         metaCategories: document.getElementById("metaCategories"),
@@ -800,6 +997,7 @@
               state.selectedCategoryId = catsInGroup[0].id;
             }
             state.selectedFundCodes = [];
+            state.currentPage = 1;
             renderGroupTabs();
             renderCategorySelect();
             renderLeaderboard();
@@ -825,6 +1023,7 @@
         el.horizonTabs.querySelectorAll("button").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.selectedHorizon = btn.dataset.horizon;
+            state.currentPage = 1;
             renderHorizonTabs();
             renderLeaderboard();
           });
@@ -847,44 +1046,65 @@
           .join("");
       }
 
+      function rangeColor(t) {
+        // t in [0, 1]: 0 -> green (145), 0.5 -> yellow (45), 1.0 -> red (0)
+        const clamped = Math.max(0, Math.min(1, t));
+        const hue = clamped <= 0.5
+          ? 145 - (clamped / 0.5) * (145 - 45)
+          : 45 - ((clamped - 0.5) / 0.5) * 45;
+        return `hsl(${Math.round(hue)}, 78%, 48%)`;
+      }
+
+      function renderRangeBar(value, rangeObj, formatFn) {
+        if (typeof value !== "number" || !rangeObj || typeof rangeObj.min !== "number" || typeof rangeObj.max !== "number") {
+          return `<span class="range-na">—</span>`;
+        }
+        const min = rangeObj.min;
+        const max = rangeObj.max;
+        const t = max > min ? (value - min) / (max - min) : 0.5;
+        const pct = Math.max(0, Math.min(100, t * 100));
+        const color = rangeColor(t);
+
+        return `
+          <div class="range-widget">
+            <div class="range-val" style="color:${color}">${escapeHtml(formatFn(value))}</div>
+            <div class="range-track-wrap" title="Category range: ${escapeHtml(formatFn(min))} – ${escapeHtml(formatFn(max))}">
+              <div class="range-track"></div>
+              <div class="range-dot" style="left:${pct.toFixed(1)}%; background:${color};"></div>
+            </div>
+            <div class="range-bounds">
+              <span>${escapeHtml(formatFn(min))}</span>
+              <span>${escapeHtml(formatFn(max))}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function formatExpenseRatio(val) {
+        return `${Number(val).toFixed(2)}%`;
+      }
+
+      function formatAum(val) {
+        const n = Number(val);
+        if (n >= 1000) {
+          return `₹${Math.round(n).toLocaleString("en-IN")} Cr`;
+        }
+        return `₹${n.toFixed(0)} Cr`;
+      }
+
+      function updateSelectionBadge() {
+        const count = state.selectedFundCodes.length;
+        el.selectionCount.textContent = `${count} plotted`;
+        el.btnClearSelection.disabled = count === 0;
+      }
+
       function renderLeaderboard() {
+        updateSelectionBadge();
         const query = state.searchQuery.trim().toLowerCase();
         const horizonMeta = (state.data.metadata.horizons || []).find(
           (h) => h.key === state.selectedHorizon
         );
         const tradingDays = horizonMeta ? horizonMeta.trading_days : "";
-
-        // Global Top-10 search across all categories when query is entered
-        if (query.length >= 2) {
-          const matches = [];
-          for (const cat of state.data.categories) {
-            const rows = (cat.rankings && cat.rankings[state.selectedHorizon]) || [];
-            for (const row of rows) {
-              if (
-                row.name.toLowerCase().includes(query) ||
-                cat.name.toLowerCase().includes(query) ||
-                row.scheme_code.includes(query)
-              ) {
-                matches.push({ ...row, categoryName: cat.name });
-              }
-            }
-          }
-          matches.sort((a, b) => b.return_pct - a.return_pct);
-
-          el.boardTitle.textContent = `Search Results · ${state.selectedHorizon}`;
-          el.boardMeta.textContent = `${matches.length} matching Top-10 entries across all categories`;
-
-          if (matches.length === 0) {
-            el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No funds in Top 10 leaderboards matched "${escapeHtml(state.searchQuery)}".</td></tr>`;
-            return;
-          }
-
-          el.leaderboardBody.innerHTML = matches
-            .map((item) => renderRow(item, `${item.categoryName} · #${item.rank} in category`))
-            .join("");
-          bindRowCheckboxes();
-          return;
-        }
 
         const category = state.data.categories.find(
           (c) => c.id === state.selectedCategoryId
@@ -892,28 +1112,56 @@
         if (!category) {
           el.boardTitle.textContent = "No Category Selected";
           el.boardMeta.textContent = "";
-          el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No category data available.</td></tr>`;
+          el.leaderboardBody.innerHTML = `<tr><td colspan="6" class="empty-state">No category data available.</td></tr>`;
           return;
         }
 
-        const rows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
+        const allRows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
         const totalEligible =
-          (category.counts && category.counts[state.selectedHorizon]) || 0;
+          (category.counts && category.counts[state.selectedHorizon]) || allRows.length;
+        const ranges = category.ranges || {};
+
+        const filteredRows = query
+          ? allRows.filter(
+              (r) =>
+                r.name.toLowerCase().includes(query) ||
+                r.scheme_code.includes(query)
+            )
+          : allRows;
+
+        const totalRows = filteredRows.length;
+        const totalPages = Math.max(1, Math.ceil(totalRows / state.pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+        const startIdx = (state.currentPage - 1) * state.pageSize;
+        const pageRows = filteredRows.slice(startIdx, startIdx + state.pageSize);
 
         el.boardTitle.textContent = `${category.name} · ${state.selectedHorizon}`;
         el.boardMeta.textContent =
           totalEligible > 0
-            ? `Top ${rows.length} of ${totalEligible} eligible funds (${tradingDays} trading days) · Latest NAV ${category.latest_nav_date}`
+            ? `${totalEligible} eligible funds (${tradingDays} trading days) · Latest NAV ${category.latest_nav_date}`
             : `Requires ${tradingDays} trading days of NAV history`;
 
         renderChart(category, tradingDays);
 
-        if (rows.length === 0) {
-          el.leaderboardBody.innerHTML = `<tr><td colspan="4" class="empty-state">No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.</td></tr>`;
+        // Pagination controls update
+        const showStart = totalRows === 0 ? 0 : startIdx + 1;
+        const showEnd = Math.min(totalRows, startIdx + pageRows.length);
+        el.paginationInfo.textContent = query
+          ? `Showing ${showStart}–${showEnd} of ${totalRows} matching funds (out of ${allRows.length})`
+          : `Showing ${showStart}–${showEnd} of ${totalRows} ranked funds`;
+        el.pageIndicator.textContent = `${state.currentPage} / ${totalPages}`;
+        el.btnPrevPage.disabled = state.currentPage <= 1;
+        el.btnNextPage.disabled = state.currentPage >= totalPages;
+
+        if (pageRows.length === 0) {
+          const msg = query
+            ? `No funds in <strong>${escapeHtml(category.name)}</strong> matched "${escapeHtml(state.searchQuery)}".`
+            : `No funds in <strong>${escapeHtml(category.name)}</strong> have ${tradingDays} trading days of NAV history yet.`;
+          el.leaderboardBody.innerHTML = `<tr><td colspan="6" class="empty-state">${msg}</td></tr>`;
           return;
         }
 
-        el.leaderboardBody.innerHTML = rows.map((item) => renderRow(item, null)).join("");
+        el.leaderboardBody.innerHTML = pageRows.map((item) => renderRow(item, ranges)).join("");
         bindRowCheckboxes();
       }
 
@@ -1167,7 +1415,7 @@
         });
       }
 
-      function renderRow(item, extraLabel) {
+      function renderRow(item, ranges) {
         const rankClass = item.rank <= 3 ? `rank-${item.rank}` : "";
         const isPos = item.return_pct >= 0;
         const sign = isPos ? "+" : "";
@@ -1177,7 +1425,6 @@
           `${item.base_date} → ${item.latest_date}`,
           `Code ${item.scheme_code}`,
         ];
-        if (extraLabel) subParts.unshift(extraLabel);
 
         const selIdx = state.selectedFundCodes.indexOf(item.scheme_code);
         const isChecked = selIdx !== -1;
@@ -1186,6 +1433,9 @@
           : "";
         const hasSeries = Array.isArray(item.series) && item.series.length >= 2;
         const disabledAttr = hasSeries ? "" : "disabled title=\"Re-run workflow to enable chart overlay\"";
+
+        const erHtml = renderRangeBar(item.expense_ratio, ranges.expense_ratio, formatExpenseRatio);
+        const aumHtml = renderRangeBar(item.aum_cr, ranges.aum_cr, formatAum);
 
         return `
           <tr>
@@ -1197,6 +1447,8 @@
               <div class="fund-name">${escapeHtml(item.name)}</div>
               <div class="fund-sub">${escapeHtml(subParts.join(" · "))}</div>
             </td>
+            <td class="col-range">${erHtml}</td>
+            <td class="col-range">${aumHtml}</td>
             <td class="return-cell">
               <span class="return-badge ${retClass}">${sign}${item.return_pct.toFixed(2)}%</span>
             </td>
@@ -1204,14 +1456,52 @@
         `;
       }
 
+      function selectTopN(n) {
+        const category = state.data.categories.find((c) => c.id === state.selectedCategoryId);
+        if (!category) return;
+        const rows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
+        state.selectedFundCodes = rows
+          .slice(0, n)
+          .filter((r) => Array.isArray(r.series) && r.series.length >= 2)
+          .map((r) => r.scheme_code);
+        renderLeaderboard();
+      }
+
+      el.btnSelectTop3.addEventListener("click", () => selectTopN(3));
+      el.btnSelectTop5.addEventListener("click", () => selectTopN(5));
+      el.btnClearSelection.addEventListener("click", () => {
+        state.selectedFundCodes = [];
+        renderLeaderboard();
+      });
+
+      el.pageSizeSelect.addEventListener("change", (e) => {
+        state.pageSize = Number(e.target.value) || 10;
+        state.currentPage = 1;
+        renderLeaderboard();
+      });
+
+      el.btnPrevPage.addEventListener("click", () => {
+        if (state.currentPage > 1) {
+          state.currentPage -= 1;
+          renderLeaderboard();
+        }
+      });
+
+      el.btnNextPage.addEventListener("click", () => {
+        state.currentPage += 1;
+        renderLeaderboard();
+      });
+
       el.categorySelect.addEventListener("change", (e) => {
         state.selectedCategoryId = e.target.value;
         state.selectedFundCodes = [];
+        state.currentPage = 1;
         renderLeaderboard();
       });
 
       el.searchInput.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
+        state.currentPage = 1;
         renderLeaderboard();
       });
 
