@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "generated_at": "2026-12-13T11:34:56Z",
+    "generated_at": "2026-12-13T11:53:22Z",
     "latest_nav_date": "2026-12-11",
-    "lookback_days": 21,
+    "lookback_days": 30,
     "total_schemes_tracked": 104,
     "total_categories": 3,
     "horizons": [
@@ -25,6 +25,16 @@
         "key": "1Y",
         "label": "1 Year",
         "trading_days": 252
+      },
+      {
+        "key": "3Y",
+        "label": "3 Years",
+        "trading_days": 756
+      },
+      {
+        "key": "5Y",
+        "label": "5 Years",
+        "trading_days": 1260
       }
     ],
     "groups": [
@@ -41,11 +51,23 @@
       "group": "Equity",
       "latest_nav_date": "2026-12-11",
       "eligible_schemes": 34,
+      "ranges": {
+        "expense_ratio": {
+          "min": 0.63,
+          "max": 1.69
+        },
+        "aum_cr": {
+          "min": 13.8,
+          "max": 8373.8
+        }
+      },
       "counts": {
         "1W": 34,
         "1M": 0,
         "1Q": 0,
-        "1Y": 0
+        "1Y": 0,
+        "3Y": 0,
+        "5Y": 0
       },
       "rankings": {
         "1W": [
@@ -57,6 +79,8 @@
             "latest_nav": 94.95,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.9,
+            "aum_cr": 235.5,
             "series": [
               100.0,
               100.93,
@@ -74,6 +98,8 @@
             "latest_nav": 24.5246,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.86,
+            "aum_cr": 286.1,
             "series": [
               100.0,
               100.54,
@@ -91,6 +117,8 @@
             "latest_nav": 573.564,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.41,
+            "aum_cr": 175.3,
             "series": [
               100.0,
               100.47,
@@ -108,6 +136,8 @@
             "latest_nav": 76.25,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.91,
+            "aum_cr": 3337.2,
             "series": [
               100.0,
               100.64,
@@ -125,6 +155,8 @@
             "latest_nav": 9.79,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.62,
@@ -142,6 +174,8 @@
             "latest_nav": 66.4831,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.37,
+            "aum_cr": 145.3,
             "series": [
               100.0,
               100.42,
@@ -159,6 +193,8 @@
             "latest_nav": 105.11,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.99,
+            "aum_cr": 139.2,
             "series": [
               100.0,
               100.89,
@@ -176,6 +212,8 @@
             "latest_nav": 1232.7964,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.44,
+            "aum_cr": 796.4,
             "series": [
               100.0,
               100.53,
@@ -193,6 +231,8 @@
             "latest_nav": 17.109,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.91,
+            "aum_cr": 124.2,
             "series": [
               100.0,
               100.74,
@@ -210,6 +250,8 @@
             "latest_nav": 434.42,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.09,
+            "aum_cr": 57.1,
             "series": [
               100.0,
               100.73,
@@ -218,11 +260,469 @@
               100.15,
               101.04
             ]
+          },
+          {
+            "rank": 11,
+            "scheme_code": "119018",
+            "name": "HDFC Large Cap Fund",
+            "return_pct": 1.02,
+            "latest_nav": 1300.145,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.02,
+            "aum_cr": 4186.3,
+            "series": [
+              100.0,
+              100.21,
+              100.47,
+              100.6,
+              99.94,
+              101.02
+            ]
+          },
+          {
+            "rank": 12,
+            "scheme_code": "119133",
+            "name": "Groww Large Cap Fund",
+            "return_pct": 0.94,
+            "latest_nav": 56.02,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.69,
+            "aum_cr": 13.8,
+            "series": [
+              100.0,
+              100.72,
+              100.72,
+              100.88,
+              100.2,
+              100.94
+            ]
+          },
+          {
+            "rank": 13,
+            "scheme_code": "146549",
+            "name": "Mahindra Manulife Large Cap Fund",
+            "return_pct": 0.93,
+            "latest_nav": 27.1526,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.09,
+            "aum_cr": 74.4,
+            "series": [
+              100.0,
+              100.63,
+              100.88,
+              100.92,
+              100.25,
+              100.93
+            ]
+          },
+          {
+            "rank": 14,
+            "scheme_code": "118632",
+            "name": "Nippon India Large Cap Fund",
+            "return_pct": 0.92,
+            "latest_nav": 108.5066,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.85,
+            "aum_cr": 5923.6,
+            "series": [
+              100.0,
+              100.82,
+              100.76,
+              100.91,
+              100.14,
+              100.92
+            ]
+          },
+          {
+            "rank": 15,
+            "scheme_code": "141248",
+            "name": "Union Largecap Fund",
+            "return_pct": 0.91,
+            "latest_nav": 26.7,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.68,
+            "aum_cr": 41.7,
+            "series": [
+              100.0,
+              100.6,
+              100.79,
+              101.06,
+              100.3,
+              100.91
+            ]
+          },
+          {
+            "rank": 16,
+            "scheme_code": "118269",
+            "name": "Canara Robeco Large Cap Fund",
+            "return_pct": 0.86,
+            "latest_nav": 78.18,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.63,
+            "aum_cr": 1834.3,
+            "series": [
+              100.0,
+              100.63,
+              100.7,
+              100.89,
+              100.08,
+              100.86
+            ]
+          },
+          {
+            "rank": 17,
+            "scheme_code": "120152",
+            "name": "Kotak Large Cap Fund",
+            "return_pct": 0.85,
+            "latest_nav": 698.981,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.76,
+            "aum_cr": 1175.8,
+            "series": [
+              100.0,
+              100.74,
+              100.7,
+              100.82,
+              100.06,
+              100.85
+            ]
+          },
+          {
+            "rank": 18,
+            "scheme_code": "120656",
+            "name": "UTI - Large Cap Fund",
+            "return_pct": 0.8,
+            "latest_nav": 316.7646,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.19,
+            "aum_cr": 1289.2,
+            "series": [
+              100.0,
+              100.87,
+              100.91,
+              100.99,
+              100.04,
+              100.8
+            ]
+          },
+          {
+            "rank": 19,
+            "scheme_code": "118479",
+            "name": "BANDHAN LARGE CAP FUND",
+            "return_pct": 0.8,
+            "latest_nav": 98.865,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.06,
+            "aum_cr": 213.5,
+            "series": [
+              100.0,
+              100.64,
+              100.71,
+              100.75,
+              100.03,
+              100.8
+            ]
+          },
+          {
+            "rank": 20,
+            "scheme_code": "154155",
+            "name": "Parag Parikh Large Cap Fund",
+            "return_pct": 0.75,
+            "latest_nav": 10.2885,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.78,
+              100.84,
+              100.9,
+              100.06,
+              100.75
+            ]
+          },
+          {
+            "rank": 21,
+            "scheme_code": "120490",
+            "name": "JM Large Cap Fund",
+            "return_pct": 0.7,
+            "latest_nav": 188.9733,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.12,
+            "aum_cr": 35.5,
+            "series": [
+              100.0,
+              100.57,
+              100.55,
+              100.69,
+              99.9,
+              100.7
+            ]
+          },
+          {
+            "rank": 22,
+            "scheme_code": "154307",
+            "name": "JioBlackRock Large Cap Fund",
+            "return_pct": 0.7,
+            "latest_nav": 10.4608,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.85,
+              101.2,
+              101.08,
+              100.1,
+              100.7
+            ]
+          },
+          {
+            "rank": 23,
+            "scheme_code": "119250",
+            "name": "DSP Large Cap Fund",
+            "return_pct": 0.69,
+            "latest_nav": 545.132,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.17,
+            "aum_cr": 774.0,
+            "series": [
+              100.0,
+              100.48,
+              100.63,
+              100.31,
+              99.67,
+              100.69
+            ]
+          },
+          {
+            "rank": 24,
+            "scheme_code": "118825",
+            "name": "Mirae Asset Large Cap Fund",
+            "return_pct": 0.65,
+            "latest_nav": 136.911,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.76,
+            "aum_cr": 3555.1,
+            "series": [
+              100.0,
+              100.61,
+              100.67,
+              100.68,
+              99.84,
+              100.65
+            ]
+          },
+          {
+            "rank": 25,
+            "scheme_code": "120586",
+            "name": "ICICI Prudential Large Cap Fund (erstwhile Bluechip Fund)",
+            "return_pct": 0.6,
+            "latest_nav": 126.8,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.01,
+            "aum_cr": 8373.8,
+            "series": [
+              100.0,
+              100.51,
+              100.61,
+              100.48,
+              99.78,
+              100.6
+            ]
+          },
+          {
+            "rank": 26,
+            "scheme_code": "119598",
+            "name": "SBI Large Cap Fund",
+            "return_pct": 0.59,
+            "latest_nav": 110.7636,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.89,
+            "aum_cr": 5822.8,
+            "series": [
+              100.0,
+              100.48,
+              100.59,
+              100.55,
+              99.81,
+              100.59
+            ]
+          },
+          {
+            "rank": 27,
+            "scheme_code": "119528",
+            "name": "Aditya Birla Sun Life Large Cap Fund",
+            "return_pct": 0.59,
+            "latest_nav": 615.34,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.05,
+            "aum_cr": 3144.0,
+            "series": [
+              100.0,
+              100.62,
+              100.82,
+              100.83,
+              99.94,
+              100.59
+            ]
+          },
+          {
+            "rank": 28,
+            "scheme_code": "119160",
+            "name": "Tata Large Cap Fund",
+            "return_pct": 0.58,
+            "latest_nav": 626.8328,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.24,
+            "aum_cr": 288.9,
+            "series": [
+              100.0,
+              100.54,
+              100.47,
+              100.52,
+              99.75,
+              100.58
+            ]
+          },
+          {
+            "rank": 29,
+            "scheme_code": "150187",
+            "name": "BARODA BNP PARIBAS LARGE CAP FUND",
+            "return_pct": 0.55,
+            "latest_nav": 277.2019,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.81,
+            "aum_cr": 278.7,
+            "series": [
+              100.0,
+              100.78,
+              100.85,
+              100.93,
+              100.17,
+              100.55
+            ]
+          },
+          {
+            "rank": 30,
+            "scheme_code": "148353",
+            "name": "ITI Large Cap Fund",
+            "return_pct": 0.41,
+            "latest_nav": 20.864,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.93,
+            "aum_cr": 38.8,
+            "series": [
+              100.0,
+              100.27,
+              100.25,
+              100.28,
+              99.54,
+              100.41
+            ]
+          },
+          {
+            "rank": 31,
+            "scheme_code": "152783",
+            "name": "BAJAJ FINSERV LARGE CAP FUND",
+            "return_pct": 0.38,
+            "latest_nav": 11.101,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.19,
+            "aum_cr": 176.2,
+            "series": [
+              100.0,
+              100.52,
+              100.46,
+              100.62,
+              99.76,
+              100.38
+            ]
+          },
+          {
+            "rank": 32,
+            "scheme_code": "148980",
+            "name": "BANK OF INDIA LARGE CAP FUND",
+            "return_pct": 0.37,
+            "latest_nav": 18.92,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.29,
+            "aum_cr": 25.2,
+            "series": [
+              100.0,
+              100.53,
+              100.37,
+              100.37,
+              99.73,
+              100.37
+            ]
+          },
+          {
+            "rank": 33,
+            "scheme_code": "150440",
+            "name": "quant Large Cap Fund",
+            "return_pct": 0.02,
+            "latest_nav": 16.7953,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.5,
+            "aum_cr": 373.8,
+            "series": [
+              100.0,
+              100.5,
+              100.53,
+              100.04,
+              100.12,
+              100.02
+            ]
+          },
+          {
+            "rank": 34,
+            "scheme_code": "118870",
+            "name": "Taurus Large Cap Fund",
+            "return_pct": -0.03,
+            "latest_nav": 198.82,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.29,
+              100.04,
+              100.5,
+              99.55,
+              99.97
+            ]
           }
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       },
       "charts": {
         "1W": [
@@ -253,7 +753,9 @@
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       }
     },
     {
@@ -262,11 +764,23 @@
       "group": "Equity",
       "latest_nav_date": "2026-12-11",
       "eligible_schemes": 33,
+      "ranges": {
+        "expense_ratio": {
+          "min": 0.55,
+          "max": 1.99
+        },
+        "aum_cr": {
+          "min": 39.5,
+          "max": 10984.8
+        }
+      },
       "counts": {
         "1W": 32,
         "1M": 0,
         "1Q": 0,
-        "1Y": 0
+        "1Y": 0,
+        "3Y": 0,
+        "5Y": 0
       },
       "rankings": {
         "1W": [
@@ -278,6 +792,8 @@
             "latest_nav": 35.5224,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.99,
+            "aum_cr": 39.5,
             "series": [
               100.0,
               100.62,
@@ -295,6 +811,8 @@
             "latest_nav": 259.22,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.76,
+            "aum_cr": 1879.0,
             "series": [
               100.0,
               100.35,
@@ -312,6 +830,8 @@
             "latest_nav": 14.71,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.14,
@@ -329,6 +849,8 @@
             "latest_nav": 12.59,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.8,
@@ -346,6 +868,8 @@
             "latest_nav": 149.04,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.8,
+            "aum_cr": 3626.6,
             "series": [
               100.0,
               100.71,
@@ -363,6 +887,8 @@
             "latest_nav": 545.2889,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.1,
+            "aum_cr": 1677.2,
             "series": [
               100.0,
               100.62,
@@ -380,6 +906,8 @@
             "latest_nav": 20.02,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.91,
+            "aum_cr": 539.1,
             "series": [
               100.0,
               100.5,
@@ -397,6 +925,8 @@
             "latest_nav": 40.8308,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.76,
+            "aum_cr": 537.0,
             "series": [
               100.0,
               100.54,
@@ -414,6 +944,8 @@
             "latest_nav": 10.17,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.89,
@@ -431,6 +963,8 @@
             "latest_nav": 172.467,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.85,
+            "aum_cr": 2039.0,
             "series": [
               100.0,
               100.58,
@@ -439,11 +973,431 @@
               100.78,
               100.79
             ]
+          },
+          {
+            "rank": 11,
+            "scheme_code": "118989",
+            "name": "HDFC Mid Cap Fund",
+            "return_pct": 0.76,
+            "latest_nav": 233.351,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.74,
+            "aum_cr": 10984.8,
+            "series": [
+              100.0,
+              100.84,
+              101.21,
+              101.44,
+              100.53,
+              100.76
+            ]
+          },
+          {
+            "rank": 12,
+            "scheme_code": "150404",
+            "name": "BANDHAN MID CAP FUND",
+            "return_pct": 0.75,
+            "latest_nav": 20.927,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.76,
+            "aum_cr": 251.8,
+            "series": [
+              100.0,
+              100.52,
+              101.43,
+              101.65,
+              100.84,
+              100.75
+            ]
+          },
+          {
+            "rank": 13,
+            "scheme_code": "150815",
+            "name": "JM Mid Cap Fund",
+            "return_pct": 0.73,
+            "latest_nav": 23.1155,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.95,
+            "aum_cr": 124.1,
+            "series": [
+              100.0,
+              100.23,
+              101.11,
+              101.29,
+              100.64,
+              100.73
+            ]
+          },
+          {
+            "rank": 14,
+            "scheme_code": "147445",
+            "name": "Mirae Asset Midcap Fund",
+            "return_pct": 0.72,
+            "latest_nav": 43.863,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.96,
+            "aum_cr": 1885.1,
+            "series": [
+              100.0,
+              100.65,
+              101.34,
+              101.13,
+              100.51,
+              100.72
+            ]
+          },
+          {
+            "rank": 15,
+            "scheme_code": "125307",
+            "name": "PGIM India Midcap Fund",
+            "return_pct": 0.71,
+            "latest_nav": 79.75,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.72,
+            "aum_cr": 1119.9,
+            "series": [
+              100.0,
+              100.61,
+              101.1,
+              101.36,
+              100.57,
+              100.71
+            ]
+          },
+          {
+            "rank": 16,
+            "scheme_code": "140228",
+            "name": "Edelweiss Mid Cap Fund",
+            "return_pct": 0.66,
+            "latest_nav": 128.898,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.69,
+            "aum_cr": 2075.3,
+            "series": [
+              100.0,
+              100.53,
+              101.11,
+              101.02,
+              100.32,
+              100.66
+            ]
+          },
+          {
+            "rank": 17,
+            "scheme_code": "119775",
+            "name": "Kotak Mid Cap Fund",
+            "return_pct": 0.58,
+            "latest_nav": 166.143,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.55,
+            "aum_cr": 7076.3,
+            "series": [
+              100.0,
+              100.64,
+              101.49,
+              101.54,
+              100.71,
+              100.58
+            ]
+          },
+          {
+            "rank": 18,
+            "scheme_code": "148073",
+            "name": "Union Midcap Fund",
+            "return_pct": 0.57,
+            "latest_nav": 57.84,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.08,
+            "aum_cr": 187.2,
+            "series": [
+              100.0,
+              100.43,
+              101.34,
+              101.43,
+              100.45,
+              100.57
+            ]
+          },
+          {
+            "rank": 19,
+            "scheme_code": "118533",
+            "name": "Franklin India Mid Cap Fund",
+            "return_pct": 0.57,
+            "latest_nav": 3182.4107,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.14,
+            "aum_cr": 1273.2,
+            "series": [
+              100.0,
+              100.23,
+              100.89,
+              100.96,
+              100.39,
+              100.57
+            ]
+          },
+          {
+            "rank": 20,
+            "scheme_code": "150584",
+            "name": "WhiteOak Capital Mid Cap Fund",
+            "return_pct": 0.57,
+            "latest_nav": 23.834,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.93,
+            "aum_cr": 778.5,
+            "series": [
+              100.0,
+              100.71,
+              101.11,
+              101.39,
+              100.55,
+              100.57
+            ]
+          },
+          {
+            "rank": 21,
+            "scheme_code": "118668",
+            "name": "Nippon India Growth Mid Cap Fund",
+            "return_pct": 0.55,
+            "latest_nav": 4992.11,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.79,
+            "aum_cr": 5383.2,
+            "series": [
+              100.0,
+              100.39,
+              100.93,
+              101.05,
+              100.26,
+              100.55
+            ]
+          },
+          {
+            "rank": 22,
+            "scheme_code": "150212",
+            "name": "Baroda BNP Paribas Mid Cap Fund",
+            "return_pct": 0.42,
+            "latest_nav": 133.9077,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.58,
+            "aum_cr": 266.2,
+            "series": [
+              100.0,
+              100.53,
+              101.07,
+              101.04,
+              100.26,
+              100.42
+            ]
+          },
+          {
+            "rank": 23,
+            "scheme_code": "119178",
+            "name": "Tata Mid Cap Fund",
+            "return_pct": 0.42,
+            "latest_nav": 542.8374,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.84,
+            "aum_cr": 633.5,
+            "series": [
+              100.0,
+              100.39,
+              100.99,
+              100.88,
+              100.07,
+              100.42
+            ]
+          },
+          {
+            "rank": 24,
+            "scheme_code": "119620",
+            "name": "Aditya Birla Sun Life Midcap Fund",
+            "return_pct": 0.41,
+            "latest_nav": 954.38,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.23,
+            "aum_cr": 688.8,
+            "series": [
+              100.0,
+              100.59,
+              101.54,
+              101.56,
+              100.6,
+              100.41
+            ]
+          },
+          {
+            "rank": 25,
+            "scheme_code": "148733",
+            "name": "ITI Mid Cap Fund",
+            "return_pct": 0.39,
+            "latest_nav": 25.2796,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.91,
+            "aum_cr": 150.9,
+            "series": [
+              100.0,
+              100.29,
+              100.77,
+              100.69,
+              100.3,
+              100.39
+            ]
+          },
+          {
+            "rank": 26,
+            "scheme_code": "120726",
+            "name": "UTI - Mid Cap Fund",
+            "return_pct": 0.26,
+            "latest_nav": 351.5365,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.27,
+            "aum_cr": 1251.5,
+            "series": [
+              100.0,
+              100.39,
+              100.76,
+              100.95,
+              100.15,
+              100.26
+            ]
+          },
+          {
+            "rank": 27,
+            "scheme_code": "120381",
+            "name": "ICICI Prudential Mid Cap Fund",
+            "return_pct": 0.26,
+            "latest_nav": 381.19,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.1,
+            "aum_cr": 845.3,
+            "series": [
+              100.0,
+              100.39,
+              101.75,
+              101.71,
+              100.52,
+              100.26
+            ]
+          },
+          {
+            "rank": 28,
+            "scheme_code": "119716",
+            "name": "SBI MIDCAP FUND",
+            "return_pct": 0.17,
+            "latest_nav": 267.5405,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.03,
+            "aum_cr": 2398.2,
+            "series": [
+              100.0,
+              100.21,
+              100.88,
+              100.38,
+              99.83,
+              100.17
+            ]
+          },
+          {
+            "rank": 29,
+            "scheme_code": "154481",
+            "name": "The Wealth Company Mid Cap Fund",
+            "return_pct": 0.09,
+            "latest_nav": 9.8303,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.15,
+              100.8,
+              100.66,
+              100.09,
+              100.09
+            ]
+          },
+          {
+            "rank": 30,
+            "scheme_code": "120841",
+            "name": "Quant Mid Cap Fund",
+            "return_pct": -0.17,
+            "latest_nav": 243.2679,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.17,
+            "aum_cr": 747.8,
+            "series": [
+              100.0,
+              100.22,
+              100.46,
+              100.43,
+              99.91,
+              99.83
+            ]
+          },
+          {
+            "rank": 31,
+            "scheme_code": "153728",
+            "name": "BANK OF INDIA MID CAP FUND",
+            "return_pct": -0.28,
+            "latest_nav": 10.82,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.0,
+              100.83,
+              100.83,
+              99.82,
+              99.72
+            ]
+          },
+          {
+            "rank": 32,
+            "scheme_code": "118872",
+            "name": "Taurus Mid Cap Fund",
+            "return_pct": -0.45,
+            "latest_nav": 140.45,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.46,
+              100.38,
+              101.35,
+              99.76,
+              99.55
+            ]
           }
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       },
       "charts": {
         "1W": [
@@ -474,7 +1428,9 @@
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       }
     },
     {
@@ -483,11 +1439,23 @@
       "group": "Equity",
       "latest_nav_date": "2026-12-11",
       "eligible_schemes": 37,
+      "ranges": {
+        "expense_ratio": {
+          "min": 0.53,
+          "max": 1.47
+        },
+        "aum_cr": {
+          "min": 26.6,
+          "max": 7690.3
+        }
+      },
       "counts": {
         "1W": 36,
         "1M": 0,
         "1Q": 0,
-        "1Y": 0
+        "1Y": 0,
+        "3Y": 0,
+        "5Y": 0
       },
       "rankings": {
         "1W": [
@@ -499,6 +1467,8 @@
             "latest_nav": 58.95,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.64,
+            "aum_cr": 1929.8,
             "series": [
               100.0,
               101.04,
@@ -516,6 +1486,8 @@
             "latest_nav": 139.14,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.7,
+            "aum_cr": 3181.0,
             "series": [
               100.0,
               101.03,
@@ -533,6 +1505,8 @@
             "latest_nav": 11.96,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.08,
@@ -550,6 +1524,8 @@
             "latest_nav": 14.34,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.47,
+            "aum_cr": 441.7,
             "series": [
               100.0,
               100.85,
@@ -567,6 +1543,8 @@
             "latest_nav": 14.8896,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.93,
+            "aum_cr": 129.6,
             "series": [
               100.0,
               100.86,
@@ -584,6 +1562,8 @@
             "latest_nav": 40.2022,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 1.29,
+            "aum_cr": 88.7,
             "series": [
               100.0,
               101.03,
@@ -601,6 +1581,8 @@
             "latest_nav": 13.067,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.26,
@@ -618,6 +1600,8 @@
             "latest_nav": 325.5511,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.99,
+            "aum_cr": 386.2,
             "series": [
               100.0,
               100.26,
@@ -635,6 +1619,8 @@
             "latest_nav": 40.1218,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": 0.99,
+            "aum_cr": 386.2,
             "series": [
               100.0,
               100.26,
@@ -652,6 +1638,8 @@
             "latest_nav": 10.147,
             "latest_date": "2026-12-11",
             "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
             "series": [
               100.0,
               100.61,
@@ -660,11 +1648,507 @@
               99.73,
               100.79
             ]
+          },
+          {
+            "rank": 11,
+            "scheme_code": "119556",
+            "name": "Aditya Birla Sun Life Small Cap Fund",
+            "return_pct": 0.68,
+            "latest_nav": 117.1498,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.08,
+            "aum_cr": 637.9,
+            "series": [
+              100.0,
+              100.84,
+              101.46,
+              101.52,
+              100.77,
+              100.68
+            ]
+          },
+          {
+            "rank": 12,
+            "scheme_code": "152614",
+            "name": "JM Small Cap Fund",
+            "return_pct": 0.68,
+            "latest_nav": 11.9993,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.99,
+            "aum_cr": 87.1,
+            "series": [
+              100.0,
+              100.43,
+              100.96,
+              101.33,
+              100.94,
+              100.68
+            ]
+          },
+          {
+            "rank": 13,
+            "scheme_code": "149019",
+            "name": "PGIM India Small Cap Fund",
+            "return_pct": 0.63,
+            "latest_nav": 20.61,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.94,
+            "aum_cr": 182.1,
+            "series": [
+              100.0,
+              100.78,
+              101.07,
+              101.37,
+              100.68,
+              100.63
+            ]
+          },
+          {
+            "rank": 14,
+            "scheme_code": "146196",
+            "name": "Edelweiss Small Cap Fund",
+            "return_pct": 0.63,
+            "latest_nav": 53.061,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.64,
+            "aum_cr": 730.1,
+            "series": [
+              100.0,
+              100.31,
+              101.05,
+              101.02,
+              100.49,
+              100.63
+            ]
+          },
+          {
+            "rank": 15,
+            "scheme_code": "129649",
+            "name": "Union Small Cap Fund",
+            "return_pct": 0.48,
+            "latest_nav": 68.46,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.08,
+            "aum_cr": 264.2,
+            "series": [
+              100.0,
+              100.59,
+              101.23,
+              101.25,
+              100.7,
+              100.48
+            ]
+          },
+          {
+            "rank": 16,
+            "scheme_code": "148618",
+            "name": "UTI Small Cap Fund",
+            "return_pct": 0.47,
+            "latest_nav": 29.7764,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.06,
+            "aum_cr": 534.6,
+            "series": [
+              100.0,
+              100.6,
+              100.67,
+              101.31,
+              100.42,
+              100.47
+            ]
+          },
+          {
+            "rank": 17,
+            "scheme_code": "118778",
+            "name": "Nippon India Small Cap Fund",
+            "return_pct": 0.41,
+            "latest_nav": 206.5713,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.69,
+            "aum_cr": 7690.3,
+            "series": [
+              100.0,
+              100.45,
+              100.86,
+              100.86,
+              100.32,
+              100.41
+            ]
+          },
+          {
+            "rank": 18,
+            "scheme_code": "125497",
+            "name": "SBI SMALL CAP FUND",
+            "return_pct": 0.34,
+            "latest_nav": 212.8198,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.81,
+            "aum_cr": 4224.4,
+            "series": [
+              100.0,
+              100.38,
+              101.01,
+              100.7,
+              100.33,
+              100.34
+            ]
+          },
+          {
+            "rank": 19,
+            "scheme_code": "154269",
+            "name": "The Wealth Company Small Cap Fund",
+            "return_pct": 0.33,
+            "latest_nav": 11.7877,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.1,
+              100.73,
+              100.95,
+              100.38,
+              100.33
+            ]
+          },
+          {
+            "rank": 20,
+            "scheme_code": "153196",
+            "name": "Mirae Asset Small Cap Fund",
+            "return_pct": 0.32,
+            "latest_nav": 12.84,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.58,
+              100.63,
+              100.98,
+              100.34,
+              100.32
+            ]
+          },
+          {
+            "rank": 21,
+            "scheme_code": "119212",
+            "name": "DSP Small Cap Fund",
+            "return_pct": 0.29,
+            "latest_nav": 249.614,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.84,
+            "aum_cr": 2127.8,
+            "series": [
+              100.0,
+              100.19,
+              100.92,
+              100.83,
+              100.37,
+              100.29
+            ]
+          },
+          {
+            "rank": 22,
+            "scheme_code": "150915",
+            "name": "Mahindra Manulife Small Cap Fund",
+            "return_pct": 0.26,
+            "latest_nav": 24.0878,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.93,
+            "aum_cr": 562.0,
+            "series": [
+              100.0,
+              100.61,
+              100.87,
+              100.87,
+              100.3,
+              100.26
+            ]
+          },
+          {
+            "rank": 23,
+            "scheme_code": "152237",
+            "name": "Motilal Oswal Small Cap Fund",
+            "return_pct": 0.26,
+            "latest_nav": 17.8801,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.88,
+            "aum_cr": 809.6,
+            "series": [
+              100.0,
+              100.54,
+              101.02,
+              101.16,
+              100.61,
+              100.26
+            ]
+          },
+          {
+            "rank": 24,
+            "scheme_code": "147946",
+            "name": "BANDHAN Small Cap Fund",
+            "return_pct": 0.23,
+            "latest_nav": 56.935,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.65,
+            "aum_cr": 3520.4,
+            "series": [
+              100.0,
+              100.55,
+              100.67,
+              100.76,
+              100.18,
+              100.23
+            ]
+          },
+          {
+            "rank": 25,
+            "scheme_code": "120164",
+            "name": "Kotak Small Cap Fund",
+            "return_pct": 0.23,
+            "latest_nav": 324.096,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.64,
+            "aum_cr": 1929.6,
+            "series": [
+              100.0,
+              100.29,
+              100.62,
+              100.67,
+              99.99,
+              100.23
+            ]
+          },
+          {
+            "rank": 26,
+            "scheme_code": "147919",
+            "name": "ITI Small Cap Fund",
+            "return_pct": 0.2,
+            "latest_nav": 38.9532,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.84,
+            "aum_cr": 393.6,
+            "series": [
+              100.0,
+              100.88,
+              101.04,
+              101.25,
+              100.37,
+              100.2
+            ]
+          },
+          {
+            "rank": 27,
+            "scheme_code": "118525",
+            "name": "Franklin India Small Cap Fund",
+            "return_pct": 0.16,
+            "latest_nav": 199.5402,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.06,
+            "aum_cr": 1427.9,
+            "series": [
+              100.0,
+              100.56,
+              100.86,
+              100.86,
+              100.2,
+              100.16
+            ]
+          },
+          {
+            "rank": 28,
+            "scheme_code": "146130",
+            "name": "Canara Robeco Small Cap Fund",
+            "return_pct": 0.11,
+            "latest_nav": 44.79,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.74,
+            "aum_cr": 1414.0,
+            "series": [
+              100.0,
+              100.67,
+              100.85,
+              101.14,
+              100.11,
+              100.11
+            ]
+          },
+          {
+            "rank": 29,
+            "scheme_code": "120828",
+            "name": "Quant Small Cap Fund",
+            "return_pct": 0.07,
+            "latest_nav": 309.2762,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.94,
+            "aum_cr": 3380.9,
+            "series": [
+              100.0,
+              101.08,
+              100.85,
+              101.09,
+              100.63,
+              100.07
+            ]
+          },
+          {
+            "rank": 30,
+            "scheme_code": "153612",
+            "name": "Bajaj Finserv Small Cap Fund",
+            "return_pct": 0.03,
+            "latest_nav": 11.355,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.47,
+              100.48,
+              100.58,
+              99.86,
+              100.03
+            ]
+          },
+          {
+            "rank": 31,
+            "scheme_code": "120591",
+            "name": "ICICI Prudential Small Cap Fund",
+            "return_pct": -0.06,
+            "latest_nav": 101.31,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 1.17,
+            "aum_cr": 974.1,
+            "series": [
+              100.0,
+              100.01,
+              100.31,
+              100.18,
+              99.64,
+              99.94
+            ]
+          },
+          {
+            "rank": 32,
+            "scheme_code": "152107",
+            "name": "QUANTUM SMALL CAP FUND",
+            "return_pct": -0.07,
+            "latest_nav": 13.62,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.83,
+            "aum_cr": 26.6,
+            "series": [
+              100.0,
+              100.44,
+              100.29,
+              100.59,
+              100.0,
+              99.93
+            ]
+          },
+          {
+            "rank": 33,
+            "scheme_code": "130503",
+            "name": "HDFC Small Cap Fund",
+            "return_pct": -0.16,
+            "latest_nav": 156.202,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.8,
+            "aum_cr": 4082.6,
+            "series": [
+              100.0,
+              100.51,
+              100.66,
+              100.92,
+              100.05,
+              99.84
+            ]
+          },
+          {
+            "rank": 34,
+            "scheme_code": "154215",
+            "name": "Abakkus Small Cap Fund",
+            "return_pct": -0.27,
+            "latest_nav": 12.331,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": null,
+            "aum_cr": null,
+            "series": [
+              100.0,
+              100.77,
+              100.78,
+              100.53,
+              99.67,
+              99.73
+            ]
+          },
+          {
+            "rank": 35,
+            "scheme_code": "145206",
+            "name": "Tata Small Cap Fund",
+            "return_pct": -0.48,
+            "latest_nav": 42.3943,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.53,
+            "aum_cr": 1266.1,
+            "series": [
+              100.0,
+              99.86,
+              99.56,
+              100.1,
+              99.79,
+              99.52
+            ]
+          },
+          {
+            "rank": 36,
+            "scheme_code": "145678",
+            "name": "BANK OF INDIA SMALL CAP FUND",
+            "return_pct": -0.75,
+            "latest_nav": 65.24,
+            "latest_date": "2026-12-11",
+            "base_date": "2026-12-04",
+            "expense_ratio": 0.81,
+            "aum_cr": 406.2,
+            "series": [
+              100.0,
+              100.55,
+              100.73,
+              100.59,
+              99.63,
+              99.25
+            ]
           }
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       },
       "charts": {
         "1W": [
@@ -695,7 +2179,9 @@
         ],
         "1M": [],
         "1Q": [],
-        "1Y": []
+        "1Y": [],
+        "3Y": [],
+        "5Y": []
       }
     }
   ]
