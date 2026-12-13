@@ -16,9 +16,9 @@ on:
         default: false
         type: boolean
       lookback_days:
-        description: 'Historical calendar days for backfill (14 for Phase 1 MVP, 1850 for 5Y)'
+        description: 'Historical calendar days for backfill (14 for Phase 1 MVP, 1950 for 5Y)'
         required: false
-        default: '1850'
+        default: '1950'
         type: string
 
 permissions:
@@ -47,7 +47,7 @@ jobs:
       - name: Run AMFI & MFapi.in ranking update
         env:
           FORCE_FULL_SYNC: ${{ github.event.inputs.force_full_sync || (github.event.schedule == '0 3 * * 0' && 'true') || 'false' }}
-          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '1850' }}
+          LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '1950' }}
         run: python scripts/update_rankings.py
 
       - name: Commit and push updated data artifacts

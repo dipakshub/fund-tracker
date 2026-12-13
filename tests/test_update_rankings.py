@@ -111,8 +111,8 @@ class TestHistoryAndRankings(unittest.TestCase):
         self.assertEqual(merged[-1], ["2025-01-25", 105.0])
         self.assertEqual(merged[0][0], "2025-01-11")
 
-        # Verify default cap constant is 1280 (supports up to 5Y = 1260 trading days)
-        self.assertEqual(MAX_HISTORY_ENTRIES, 1280)
+        # Verify default cap constant is 1320 (supports up to 5Y = 1260 trading days)
+        self.assertEqual(MAX_HISTORY_ENTRIES, 1320)
 
     def test_compute_rankings_windows_and_staleness(self) -> None:
         # Build 12 schemes in Small Cap to verify Top 10 cap, newer fund eligibility, and staleness

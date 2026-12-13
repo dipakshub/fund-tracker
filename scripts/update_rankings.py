@@ -29,10 +29,10 @@ KUVERA_ISIN_URL = "https://mf.captnemo.in/kuvera/{isin}"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-MAX_HISTORY_ENTRIES = 1280
+MAX_HISTORY_ENTRIES = 1320
 STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
-DEFAULT_LOOKBACK_DAYS = 1850
+DEFAULT_LOOKBACK_DAYS = 1950
 DEFAULT_CONCURRENCY = 16
 DEFAULT_ENABLED_CATEGORIES: frozenset[str] = frozenset({"large-cap", "mid-cap", "small-cap"})
 
