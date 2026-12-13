@@ -220,6 +220,8 @@
 
     .horizon-tabs {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -721,6 +723,10 @@
       gap: 6px;
     }
 
+    .mobile-ranges {
+      display: none;
+    }
+
     @media (max-width: 680px) {
       .controls-bottom {
         align-items: stretch;
@@ -728,17 +734,40 @@
       .col-range {
         display: none;
       }
+      .mobile-ranges {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .mobile-range-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .range-widget {
+        min-width: 0;
+      }
     }
 
     @media (max-width: 560px) {
+      .horizon-btn {
+        padding: 6px 9px;
+        font-size: 0.8rem;
+      }
+      .horizon-btn small {
+        display: none;
+      }
       td, thead th {
-        padding: 11px 10px;
+        padding: 10px 8px;
       }
       thead th.col-rank {
-        width: 54px;
+        width: 48px;
       }
       thead th.col-return {
-        width: 100px;
+        width: 86px;
       }
     }
   </style>
@@ -1437,6 +1466,16 @@
             <td>
               <div class="fund-name">${escapeHtml(item.name)}</div>
               <div class="fund-sub">${escapeHtml(subParts.join(" · "))}</div>
+              <div class="mobile-ranges">
+                <div>
+                  <div class="mobile-range-label">Expense Ratio</div>
+                  ${erHtml}
+                </div>
+                <div>
+                  <div class="mobile-range-label">Fund Size</div>
+                  ${aumHtml}
+                </div>
+              </div>
             </td>
             <td class="col-range">${erHtml}</td>
             <td class="col-range">${aumHtml}</td>
