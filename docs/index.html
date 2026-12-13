@@ -723,22 +723,111 @@
       gap: 6px;
     }
 
-    .mobile-ranges {
+    td.mobile-range-cell {
       display: none;
     }
 
     @media (max-width: 680px) {
+      .container {
+        padding: 16px 12px 40px;
+      }
+      .meta-strip {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .meta-value {
+        font-size: 0.95rem;
+      }
+      .controls-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .horizon-tabs {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        width: 100%;
+      }
+      .horizon-btn {
+        padding: 6px 2px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .horizon-btn small {
+        display: none;
+      }
       .controls-bottom {
         align-items: stretch;
       }
       .col-range {
         display: none;
       }
+
+      /* Card-style rows */
+      #tableWrapper {
+        overflow-x: visible !important;
+      }
+      table, thead, tbody {
+        display: block;
+      }
+      thead tr {
+        display: block;
+      }
+      thead th {
+        display: none;
+      }
+      thead th.col-fund {
+        display: block;
+        min-width: 0;
+        width: 100%;
+        padding: 10px 12px;
+      }
+      .th-search {
+        max-width: none;
+      }
+      tbody tr {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 8px;
+        padding: 12px;
+      }
+      tbody td {
+        padding: 0;
+      }
+      td.check-cell {
+        padding: 0;
+      }
+      td.empty-state {
+        grid-column: 1 / -1;
+        padding: 32px 12px;
+      }
+      .fund-name {
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+      .fund-sub {
+        font-size: 0.72rem;
+        overflow-wrap: anywhere;
+      }
+      .return-badge {
+        font-size: 0.85rem;
+        padding: 4px 8px;
+        white-space: nowrap;
+      }
+      td.return-cell {
+        grid-column: 4;
+        grid-row: 1;
+      }
+      td.mobile-range-cell {
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 10px;
+      }
       .mobile-ranges {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 8px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px;
       }
       .mobile-range-label {
         font-size: 0.68rem;
@@ -754,20 +843,7 @@
 
     @media (max-width: 560px) {
       .horizon-btn {
-        padding: 6px 9px;
         font-size: 0.8rem;
-      }
-      .horizon-btn small {
-        display: none;
-      }
-      td, thead th {
-        padding: 10px 8px;
-      }
-      thead th.col-rank {
-        width: 48px;
-      }
-      thead th.col-return {
-        width: 86px;
       }
     }
   </style>
@@ -1466,6 +1542,8 @@
             <td>
               <div class="fund-name">${escapeHtml(item.name)}</div>
               <div class="fund-sub">${escapeHtml(subParts.join(" · "))}</div>
+            </td>
+            <td class="mobile-range-cell">
               <div class="mobile-ranges">
                 <div>
                   <div class="mobile-range-label">Expense Ratio</div>
