@@ -67,10 +67,6 @@
     "expense_ratio": 0.89,
     "aum_cr": 5822.8
   },
-  "148507": {
-    "expense_ratio": 0.86,
-    "aum_cr": 286.1
-  },
   "119160": {
     "expense_ratio": 1.24,
     "aum_cr": 288.9
@@ -270,6 +266,10 @@
   "118825": {
     "expense_ratio": 0.76,
     "aum_cr": 3555.1
+  },
+  "148507": {
+    "expense_ratio": 0.86,
+    "aum_cr": 286.1
   },
   "150797": {
     "expense_ratio": 0.91,
