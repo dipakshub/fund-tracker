@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-19T07:29:52Z",
+    "generated_at": "2026-12-20T08:56:14Z",
     "latest_nav_date": "2026-12-18",
     "lookback_days": 1950,
     "total_schemes_tracked": 104,
@@ -57,7 +57,7 @@
           "max": 1.69
         },
         "aum_cr": {
-          "min": 13.8,
+          "min": 15.9,
           "max": 8373.8
         }
       },
@@ -156,7 +156,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.91,
-            "aum_cr": 124.2,
+            "aum_cr": 143.9,
             "series": [
               100.0,
               100.18,
@@ -175,7 +175,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               100.12,
@@ -232,7 +232,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.05,
@@ -251,7 +251,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               100.15,
@@ -288,7 +288,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -307,8 +307,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               99.98,
@@ -479,7 +479,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.06,
@@ -517,7 +517,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.5,
-            "aum_cr": 373.8,
+            "aum_cr": 403.8,
             "series": [
               100.0,
               99.94,
@@ -535,7 +535,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -593,7 +593,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               99.64,
@@ -612,7 +612,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               99.99,
@@ -688,7 +688,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               99.56,
@@ -868,7 +868,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.91,
-            "aum_cr": 124.2,
+            "aum_cr": 143.9,
             "series": [
               100.0,
               101.08,
@@ -972,8 +972,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               101.11,
@@ -1008,7 +1008,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               101.2,
@@ -1043,7 +1043,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               101.58,
@@ -1078,7 +1078,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.91,
@@ -1148,7 +1148,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               101.08,
@@ -1252,7 +1252,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -1427,7 +1427,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -1568,7 +1568,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               101.11,
@@ -1638,7 +1638,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               101.06,
@@ -1743,7 +1743,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.77,
@@ -1848,7 +1848,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.5,
-            "aum_cr": 373.8,
+            "aum_cr": 403.8,
             "series": [
               100.0,
               100.76,
@@ -2431,7 +2431,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               100.54,
@@ -2509,7 +2509,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-17",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.0,
@@ -2665,7 +2665,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.91,
-            "aum_cr": 124.2,
+            "aum_cr": 143.9,
             "series": [
               100.0,
               100.24,
@@ -2821,7 +2821,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               100.36,
@@ -2898,8 +2898,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               100.35,
@@ -3133,7 +3133,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               100.47,
@@ -3367,7 +3367,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               100.37,
@@ -3757,7 +3757,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               100.48,
@@ -3834,7 +3834,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-17",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -4069,7 +4069,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.53,
@@ -4146,7 +4146,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -4381,7 +4381,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.5,
-            "aum_cr": 373.8,
+            "aum_cr": 403.8,
             "series": [
               100.0,
               100.71,
@@ -5002,7 +5002,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -5274,7 +5274,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-16",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.0,
@@ -5816,7 +5816,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.91,
-            "aum_cr": 124.2,
+            "aum_cr": 143.9,
             "series": [
               100.0,
               100.0,
@@ -6899,8 +6899,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               100.0,
@@ -7171,7 +7171,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               100.0,
@@ -7442,7 +7442,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               100.0,
@@ -7713,7 +7713,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.5,
-            "aum_cr": 373.8,
+            "aum_cr": 403.8,
             "series": [
               100.0,
               100.0,
@@ -7984,7 +7984,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               100.0,
@@ -8255,7 +8255,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               100.0,
@@ -9068,7 +9068,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.0,
@@ -10151,7 +10151,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-16",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -10965,7 +10965,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               100.0,
@@ -14701,7 +14701,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.91,
-            "aum_cr": 124.2,
+            "aum_cr": 143.9,
             "series": [
               100.0,
               100.0,
@@ -17050,7 +17050,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-12-07",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.0,
@@ -18615,7 +18615,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -20182,7 +20182,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               100.0,
@@ -21748,7 +21748,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.5,
-            "aum_cr": 373.8,
+            "aum_cr": 403.8,
             "series": [
               100.0,
               100.0,
@@ -23313,8 +23313,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2023-11-23",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               100.0,
@@ -26446,7 +26446,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.0,
@@ -27229,7 +27229,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               100.0,
@@ -29578,7 +29578,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               100.0,
@@ -33493,7 +33493,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               100.0,
@@ -34276,7 +34276,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               100.0,
@@ -35841,7 +35841,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2023-12-07",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -40488,7 +40488,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-23",
             "expense_ratio": 1.06,
-            "aum_cr": 213.5,
+            "aum_cr": 247.4,
             "series": [
               100.0,
               100.0,
@@ -44348,8 +44348,8 @@
             "latest_nav": 104.76,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-09",
-            "expense_ratio": 0.99,
-            "aum_cr": 139.2,
+            "expense_ratio": 0.93,
+            "aum_cr": 156.1,
             "series": [
               100.0,
               100.0,
@@ -46923,7 +46923,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.12,
-            "aum_cr": 35.5,
+            "aum_cr": 38.9,
             "series": [
               100.0,
               100.0,
@@ -48209,7 +48209,7 @@
             "latest_nav": 109.9996,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-23",
-            "expense_ratio": 0.89,
+            "expense_ratio": 0.81,
             "aum_cr": 5822.8,
             "series": [
               100.0,
@@ -49496,7 +49496,7 @@
             "latest_nav": 18.86,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
-            "expense_ratio": 1.29,
+            "expense_ratio": 1.33,
             "aum_cr": 25.2,
             "series": [
               100.0,
@@ -54645,7 +54645,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.69,
-            "aum_cr": 13.8,
+            "aum_cr": 15.9,
             "series": [
               100.0,
               100.0,
@@ -55932,7 +55932,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.41,
-            "aum_cr": 175.3,
+            "aum_cr": 195.4,
             "series": [
               100.0,
               100.0,
@@ -62367,7 +62367,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.86,
-            "aum_cr": 286.1,
+            "aum_cr": 320.0,
             "series": [
               100.0,
               100.0,
@@ -63654,7 +63654,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.76,
-            "aum_cr": 3555.1,
+            "aum_cr": 4021.1,
             "series": [
               100.0,
               100.0,
@@ -66228,7 +66228,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.68,
-            "aum_cr": 41.7,
+            "aum_cr": 49.0,
             "series": [
               100.0,
               100.0,
@@ -80999,7 +80999,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.1,
-            "aum_cr": 1677.2,
+            "aum_cr": 1851.3,
             "series": [
               100.0,
               100.51,
@@ -81037,7 +81037,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.76,
-            "aum_cr": 251.8,
+            "aum_cr": 280.6,
             "series": [
               100.0,
               100.11,
@@ -81056,7 +81056,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.31,
@@ -81170,7 +81170,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.95,
-            "aum_cr": 124.1,
+            "aum_cr": 137.2,
             "series": [
               100.0,
               100.24,
@@ -81284,7 +81284,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.93,
-            "aum_cr": 778.5,
+            "aum_cr": 876.0,
             "series": [
               100.0,
               100.23,
@@ -81360,7 +81360,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.06,
-            "aum_cr": 1345.3,
+            "aum_cr": 1467.6,
             "series": [
               100.0,
               100.09,
@@ -81417,7 +81417,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               100.29,
@@ -81435,7 +81435,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -81454,8 +81454,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.13,
@@ -81531,7 +81531,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.78,
@@ -81698,7 +81698,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.1,
-            "aum_cr": 1677.2,
+            "aum_cr": 1851.3,
             "series": [
               100.0,
               100.68,
@@ -81733,7 +81733,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.95,
-            "aum_cr": 124.1,
+            "aum_cr": 137.2,
             "series": [
               100.0,
               100.5,
@@ -81838,7 +81838,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.76,
-            "aum_cr": 251.8,
+            "aum_cr": 280.6,
             "series": [
               100.0,
               100.87,
@@ -81943,7 +81943,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               101.04,
@@ -81978,7 +81978,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.55,
@@ -82187,7 +82187,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -82223,7 +82223,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.93,
-            "aum_cr": 778.5,
+            "aum_cr": 876.0,
             "series": [
               100.0,
               100.49,
@@ -82292,8 +82292,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.93,
@@ -82713,7 +82713,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.25,
@@ -83212,7 +83212,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.95,
-            "aum_cr": 124.1,
+            "aum_cr": 137.2,
             "series": [
               100.0,
               100.93,
@@ -83289,7 +83289,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.1,
-            "aum_cr": 1677.2,
+            "aum_cr": 1851.3,
             "series": [
               100.0,
               100.49,
@@ -83597,7 +83597,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.98,
@@ -83674,7 +83674,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-17",
             "expense_ratio": 0.76,
-            "aum_cr": 251.8,
+            "aum_cr": 280.6,
             "series": [
               100.0,
               100.0,
@@ -83751,7 +83751,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.93,
-            "aum_cr": 778.5,
+            "aum_cr": 876.0,
             "series": [
               100.0,
               100.74,
@@ -84366,8 +84366,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.72,
@@ -84675,7 +84675,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               100.85,
@@ -84982,7 +84982,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-17",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -85060,7 +85060,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.63,
@@ -85216,7 +85216,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.1,
-            "aum_cr": 1677.2,
+            "aum_cr": 1851.3,
             "series": [
               100.0,
               101.22,
@@ -85756,7 +85756,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.95,
-            "aum_cr": 124.1,
+            "aum_cr": 137.2,
             "series": [
               100.0,
               100.58,
@@ -86296,7 +86296,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-16",
             "expense_ratio": 0.76,
-            "aum_cr": 251.8,
+            "aum_cr": 280.6,
             "series": [
               100.0,
               100.0,
@@ -86566,7 +86566,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.93,
-            "aum_cr": 778.5,
+            "aum_cr": 876.0,
             "series": [
               100.0,
               100.59,
@@ -86836,7 +86836,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.76,
@@ -90616,7 +90616,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               100.58,
@@ -90885,8 +90885,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.84,
@@ -92236,7 +92236,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.81,
@@ -92775,7 +92775,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-16",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -93820,7 +93820,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.1,
-            "aum_cr": 1677.2,
+            "aum_cr": 1851.3,
             "series": [
               100.0,
               100.0,
@@ -94592,7 +94592,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.93,
-            "aum_cr": 778.5,
+            "aum_cr": 876.0,
             "series": [
               100.0,
               100.0,
@@ -96135,8 +96135,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2023-11-23",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.0,
@@ -96908,7 +96908,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.95,
-            "aum_cr": 124.1,
+            "aum_cr": 137.2,
             "series": [
               100.0,
               100.0,
@@ -99996,7 +99996,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.0,
@@ -102312,7 +102312,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-12-07",
             "expense_ratio": 0.76,
-            "aum_cr": 251.8,
+            "aum_cr": 280.6,
             "series": [
               100.0,
               100.0,
@@ -104628,7 +104628,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               100.0,
@@ -112348,7 +112348,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.0,
@@ -113119,7 +113119,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2023-12-07",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -116445,8 +116445,8 @@
             "latest_nav": 129.431,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-09",
-            "expense_ratio": 0.69,
-            "aum_cr": 2075.3,
+            "expense_ratio": 0.71,
+            "aum_cr": 2076.9,
             "series": [
               100.0,
               100.0,
@@ -124102,7 +124102,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.08,
-            "aum_cr": 187.2,
+            "aum_cr": 203.7,
             "series": [
               100.0,
               100.0,
@@ -125378,7 +125378,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.96,
-            "aum_cr": 1885.1,
+            "aum_cr": 2069.2,
             "series": [
               100.0,
               100.0,
@@ -126654,7 +126654,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.17,
-            "aum_cr": 747.8,
+            "aum_cr": 767.0,
             "series": [
               100.0,
               100.0,
@@ -133033,7 +133033,7 @@
             "latest_nav": 268.7828,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-23",
-            "expense_ratio": 1.03,
+            "expense_ratio": 1.02,
             "aum_cr": 2398.2,
             "series": [
               100.0,
@@ -147643,7 +147643,7 @@
         },
         "aum_cr": {
           "min": 26.6,
-          "max": 7690.3
+          "max": 8250.7
         }
       },
       "counts": {
@@ -147665,7 +147665,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               100.37,
@@ -147760,7 +147760,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.88,
-            "aum_cr": 809.6,
+            "aum_cr": 887.0,
             "series": [
               100.0,
               100.17,
@@ -147855,7 +147855,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.94,
-            "aum_cr": 3380.9,
+            "aum_cr": 3526.6,
             "series": [
               100.0,
               99.64,
@@ -147949,8 +147949,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.2,
@@ -148064,7 +148064,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.99,
-            "aum_cr": 87.1,
+            "aum_cr": 95.1,
             "series": [
               100.0,
               99.9,
@@ -148178,7 +148178,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               99.92,
@@ -148216,7 +148216,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               99.82,
@@ -148272,7 +148272,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -148330,7 +148330,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               99.78,
@@ -148349,7 +148349,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-12-11",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               99.78,
@@ -148440,7 +148440,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               101.04,
@@ -148650,7 +148650,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.88,
-            "aum_cr": 809.6,
+            "aum_cr": 887.0,
             "series": [
               100.0,
               101.06,
@@ -148895,7 +148895,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               100.91,
@@ -148965,7 +148965,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.99,
-            "aum_cr": 87.1,
+            "aum_cr": 95.1,
             "series": [
               100.0,
               100.63,
@@ -149069,8 +149069,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.83,
@@ -149385,7 +149385,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               100.7,
@@ -149420,7 +149420,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.87,
@@ -149455,7 +149455,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.87,
@@ -149559,7 +149559,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2026-11-18",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -149751,7 +149751,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               100.88,
@@ -150213,7 +150213,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.88,
-            "aum_cr": 809.6,
+            "aum_cr": 887.0,
             "series": [
               100.0,
               100.63,
@@ -150752,7 +150752,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.99,
-            "aum_cr": 87.1,
+            "aum_cr": 95.1,
             "series": [
               100.0,
               100.71,
@@ -150982,8 +150982,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.51,
@@ -151214,7 +151214,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               100.91,
@@ -151367,7 +151367,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -151522,7 +151522,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-17",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               100.0,
@@ -151984,7 +151984,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.73,
@@ -152061,7 +152061,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2026-09-16",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.73,
@@ -152749,7 +152749,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               100.8,
@@ -153014,7 +153014,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -153813,7 +153813,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.88,
-            "aum_cr": 809.6,
+            "aum_cr": 887.0,
             "series": [
               100.0,
               100.39,
@@ -155143,7 +155143,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.99,
-            "aum_cr": 87.1,
+            "aum_cr": 95.1,
             "series": [
               100.0,
               100.36,
@@ -156739,7 +156739,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.55,
@@ -157005,7 +157005,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-16",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               100.0,
@@ -157270,8 +157270,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.54,
@@ -157537,7 +157537,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               100.48,
@@ -159665,7 +159665,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2025-12-10",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.55,
@@ -162027,7 +162027,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-12-07",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               100.0,
@@ -164369,7 +164369,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -165151,7 +165151,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               100.0,
@@ -169055,8 +169055,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2023-11-23",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.0,
@@ -169837,7 +169837,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.0,
@@ -170618,7 +170618,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               100.0,
@@ -178428,7 +178428,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2023-11-22",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.0,
@@ -180496,7 +180496,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-23",
             "expense_ratio": 0.65,
-            "aum_cr": 3520.4,
+            "aum_cr": 3870.8,
             "series": [
               100.0,
               100.0,
@@ -183065,7 +183065,7 @@
             "latest_nav": 65.17,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
-            "expense_ratio": 0.81,
+            "expense_ratio": 0.82,
             "aum_cr": 406.2,
             "series": [
               100.0,
@@ -184351,7 +184351,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 1.08,
-            "aum_cr": 264.2,
+            "aum_cr": 289.7,
             "series": [
               100.0,
               100.0,
@@ -185636,7 +185636,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.69,
-            "aum_cr": 7690.3,
+            "aum_cr": 8250.7,
             "series": [
               100.0,
               100.0,
@@ -188205,8 +188205,8 @@
             "latest_nav": 53.501,
             "latest_date": "2026-12-18",
             "base_date": "2021-11-09",
-            "expense_ratio": 0.64,
-            "aum_cr": 730.1,
+            "expense_ratio": 0.63,
+            "aum_cr": 730.3,
             "series": [
               100.0,
               100.0,
@@ -190776,7 +190776,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.0,
@@ -204911,7 +204911,7 @@
             "latest_date": "2026-12-18",
             "base_date": "2021-11-08",
             "expense_ratio": 0.99,
-            "aum_cr": 386.2,
+            "aum_cr": 410.6,
             "series": [
               100.0,
               100.0,
