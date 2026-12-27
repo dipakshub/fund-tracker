@@ -1,10 +1,10 @@
 {
   "119528": {
-    "expense_ratio": 1.05,
+    "expense_ratio": 1.02,
     "aum_cr": 3144.0
   },
   "152783": {
-    "expense_ratio": 1.19,
+    "expense_ratio": 1.22,
     "aum_cr": 176.2
   },
   "118479": {
@@ -20,7 +20,7 @@
     "aum_cr": 278.7
   },
   "119250": {
-    "expense_ratio": 1.17,
+    "expense_ratio": 1.11,
     "aum_cr": 774.0
   },
   "118617": {
@@ -28,15 +28,15 @@
     "aum_cr": 156.1
   },
   "118531": {
-    "expense_ratio": 1.44,
+    "expense_ratio": 1.43,
     "aum_cr": 796.4
   },
   "119018": {
-    "expense_ratio": 1.02,
+    "expense_ratio": 0.98,
     "aum_cr": 4186.3
   },
   "120586": {
-    "expense_ratio": 1.01,
+    "expense_ratio": 0.99,
     "aum_cr": 8373.8
   },
   "148353": {
@@ -48,15 +48,15 @@
     "aum_cr": 1175.8
   },
   "120267": {
-    "expense_ratio": 1.37,
+    "expense_ratio": 1.34,
     "aum_cr": 145.3
   },
   "118632": {
-    "expense_ratio": 0.85,
+    "expense_ratio": 0.81,
     "aum_cr": 5923.6
   },
   "138312": {
-    "expense_ratio": 1.09,
+    "expense_ratio": 1.06,
     "aum_cr": 57.1
   },
   "150440": {
@@ -76,15 +76,15 @@
     "aum_cr": 49.0
   },
   "120656": {
-    "expense_ratio": 1.19,
+    "expense_ratio": 1.21,
     "aum_cr": 1289.2
   },
   "119620": {
-    "expense_ratio": 1.23,
+    "expense_ratio": 1.2,
     "aum_cr": 688.8
   },
   "120505": {
-    "expense_ratio": 0.8,
+    "expense_ratio": 0.77,
     "aum_cr": 3626.6
   },
   "150212": {
@@ -92,7 +92,7 @@
     "aum_cr": 266.2
   },
   "119071": {
-    "expense_ratio": 0.85,
+    "expense_ratio": 0.83,
     "aum_cr": 2039.0
   },
   "140228": {
@@ -104,23 +104,23 @@
     "aum_cr": 1273.2
   },
   "118989": {
-    "expense_ratio": 0.74,
+    "expense_ratio": 0.73,
     "aum_cr": 10984.8
   },
   "148733": {
-    "expense_ratio": 0.91,
+    "expense_ratio": 0.88,
     "aum_cr": 150.9
   },
   "152002": {
-    "expense_ratio": 1.99,
+    "expense_ratio": 1.98,
     "aum_cr": 39.5
   },
   "118668": {
-    "expense_ratio": 0.79,
+    "expense_ratio": 0.78,
     "aum_cr": 5383.2
   },
   "125307": {
-    "expense_ratio": 0.72,
+    "expense_ratio": 0.79,
     "aum_cr": 1119.9
   },
   "120841": {
@@ -132,7 +132,7 @@
     "aum_cr": 2398.2
   },
   "119581": {
-    "expense_ratio": 1.06,
+    "expense_ratio": 1.05,
     "aum_cr": 1467.6
   },
   "119178": {
@@ -140,7 +140,7 @@
     "aum_cr": 633.5
   },
   "148073": {
-    "expense_ratio": 1.08,
+    "expense_ratio": 1.04,
     "aum_cr": 203.7
   },
   "120726": {
@@ -148,11 +148,11 @@
     "aum_cr": 1251.5
   },
   "119556": {
-    "expense_ratio": 1.08,
+    "expense_ratio": 1.06,
     "aum_cr": 637.9
   },
   "147946": {
-    "expense_ratio": 0.65,
+    "expense_ratio": 0.69,
     "aum_cr": 3870.8
   },
   "145678": {
@@ -164,7 +164,7 @@
     "aum_cr": 129.6
   },
   "119212": {
-    "expense_ratio": 0.84,
+    "expense_ratio": 0.83,
     "aum_cr": 2127.8
   },
   "146196": {
@@ -176,7 +176,7 @@
     "aum_cr": 1427.9
   },
   "130503": {
-    "expense_ratio": 0.8,
+    "expense_ratio": 0.79,
     "aum_cr": 4082.6
   },
   "147919": {
@@ -184,7 +184,7 @@
     "aum_cr": 393.6
   },
   "120164": {
-    "expense_ratio": 0.64,
+    "expense_ratio": 0.63,
     "aum_cr": 1929.6
   },
   "152004": {
@@ -192,15 +192,15 @@
     "aum_cr": 88.7
   },
   "152237": {
-    "expense_ratio": 0.88,
+    "expense_ratio": 0.85,
     "aum_cr": 887.0
   },
   "118778": {
-    "expense_ratio": 0.69,
+    "expense_ratio": 0.68,
     "aum_cr": 8250.7
   },
   "149019": {
-    "expense_ratio": 0.94,
+    "expense_ratio": 0.92,
     "aum_cr": 182.1
   },
   "120828": {
@@ -216,11 +216,11 @@
     "aum_cr": 4224.4
   },
   "119589": {
-    "expense_ratio": 0.99,
+    "expense_ratio": 0.96,
     "aum_cr": 410.6
   },
   "119588": {
-    "expense_ratio": 0.99,
+    "expense_ratio": 0.96,
     "aum_cr": 410.6
   },
   "145206": {
@@ -232,11 +232,11 @@
     "aum_cr": 441.7
   },
   "129649": {
-    "expense_ratio": 1.08,
+    "expense_ratio": 1.01,
     "aum_cr": 289.7
   },
   "120465": {
-    "expense_ratio": 0.91,
+    "expense_ratio": 0.88,
     "aum_cr": 3337.2
   },
   "118269": {
@@ -244,15 +244,15 @@
     "aum_cr": 1834.3
   },
   "119133": {
-    "expense_ratio": 1.69,
+    "expense_ratio": 1.76,
     "aum_cr": 15.9
   },
   "120030": {
-    "expense_ratio": 1.41,
+    "expense_ratio": 1.39,
     "aum_cr": 195.4
   },
   "120392": {
-    "expense_ratio": 0.9,
+    "expense_ratio": 0.85,
     "aum_cr": 235.5
   },
   "120490": {
@@ -260,23 +260,23 @@
     "aum_cr": 38.9
   },
   "146549": {
-    "expense_ratio": 1.09,
+    "expense_ratio": 1.07,
     "aum_cr": 74.4
   },
   "118825": {
-    "expense_ratio": 0.76,
+    "expense_ratio": 0.75,
     "aum_cr": 4021.1
   },
   "148507": {
-    "expense_ratio": 0.86,
+    "expense_ratio": 0.85,
     "aum_cr": 320.0
   },
   "150797": {
-    "expense_ratio": 0.91,
+    "expense_ratio": 0.88,
     "aum_cr": 143.9
   },
   "150404": {
-    "expense_ratio": 0.76,
+    "expense_ratio": 0.79,
     "aum_cr": 280.6
   },
   "150817": {
@@ -284,39 +284,39 @@
     "aum_cr": 539.1
   },
   "151036": {
-    "expense_ratio": 1.1,
+    "expense_ratio": 1.08,
     "aum_cr": 1851.3
   },
   "120381": {
-    "expense_ratio": 1.1,
+    "expense_ratio": 1.09,
     "aum_cr": 845.3
   },
   "120403": {
-    "expense_ratio": 0.76,
+    "expense_ratio": 0.74,
     "aum_cr": 1879.0
   },
   "150815": {
-    "expense_ratio": 0.95,
+    "expense_ratio": 0.91,
     "aum_cr": 137.2
   },
   "119775": {
-    "expense_ratio": 0.55,
+    "expense_ratio": 0.54,
     "aum_cr": 7076.3
   },
   "142110": {
-    "expense_ratio": 0.76,
+    "expense_ratio": 0.78,
     "aum_cr": 537.0
   },
   "147445": {
-    "expense_ratio": 0.96,
+    "expense_ratio": 0.95,
     "aum_cr": 2069.2
   },
   "150584": {
-    "expense_ratio": 0.93,
+    "expense_ratio": 0.94,
     "aum_cr": 876.0
   },
   "125354": {
-    "expense_ratio": 0.7,
+    "expense_ratio": 0.69,
     "aum_cr": 3181.0
   },
   "146130": {
@@ -324,23 +324,23 @@
     "aum_cr": 1414.0
   },
   "120591": {
-    "expense_ratio": 1.17,
+    "expense_ratio": 1.15,
     "aum_cr": 974.1
   },
   "145137": {
-    "expense_ratio": 0.64,
+    "expense_ratio": 0.62,
     "aum_cr": 1929.8
   },
   "152614": {
-    "expense_ratio": 0.99,
+    "expense_ratio": 0.98,
     "aum_cr": 95.1
   },
   "150915": {
-    "expense_ratio": 0.93,
+    "expense_ratio": 0.9,
     "aum_cr": 562.0
   },
   "148618": {
-    "expense_ratio": 1.06,
+    "expense_ratio": 1.07,
     "aum_cr": 534.6
   }
 }
