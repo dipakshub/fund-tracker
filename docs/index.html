@@ -940,7 +940,7 @@
               </th>
               <th class="col-range">Expense Ratio</th>
               <th class="col-range">Fund Size</th>
-              <th class="col-return">Return</th>
+              <th class="col-return" id="returnHeader">Return</th>
             </tr>
           </thead>
           <tbody id="leaderboardBody">
@@ -971,7 +971,7 @@
         <strong>Methodology:</strong> Open-ended Direct Plan – Growth schemes sourced from AMFI <code>NAVAll.txt</code> and historical NAVs from MFapi.in. Regular, IDCW/Dividend, Bonus, Segregated, and Institutional variants are excluded.
       </div>
       <div>
-        <strong>Return &amp; Eligibility:</strong> Simple point-to-point return <code>((latest_nav - past_nav) / past_nav) * 100</code> indexed strictly on trading sessions (1W = 5D, 1M = 21D, 1Q = 63D, 1Y = 252D). Schemes lagging their category's newest NAV date by &gt; 10 calendar days are excluded.
+        <strong>Return &amp; Eligibility:</strong> Simple point-to-point return <code>((latest_nav - past_nav) / past_nav) * 100</code> indexed strictly on trading sessions (1W = 5D, 1M = 21D, 1Q = 63D, 1Y = 252D). Horizons beyond 1 year (3Y, 5Y) show CAGR instead. Schemes lagging their category's newest NAV date by &gt; 10 calendar days are excluded.
       </div>
     </footer>
   </div>
@@ -1241,6 +1241,8 @@
         const pageRows = filteredRows.slice(startIdx, startIdx + state.pageSize);
 
         el.boardTitle.textContent = `${category.name} · ${state.selectedHorizon}`;
+        const horizon = state.data.metadata.horizons.find((h) => h.key === state.selectedHorizon);
+        document.getElementById("returnHeader").textContent = horizon && horizon.trading_days > 252 ? "CAGR" : "Return";
         el.boardMeta.textContent =
           totalEligible > 0
             ? `${totalEligible} eligible funds (${tradingDays} trading days) · Latest NAV ${category.latest_nav_date}`
@@ -1305,13 +1307,17 @@
         }
 
         const lastVal = series[series.length - 1][1];
-        const deltaPct = lastVal - 100.0;
+        // Horizons beyond 1Y show CAGR; the plotted line stays cumulative
+        const isCagr = tradingDays > 252;
+        const years = (new Date(series[series.length - 1][0]) - new Date(series[0][0])) / (365.25 * 86400000);
+        const deltaPct = isCagr ? (Math.pow(lastVal / 100.0, 1 / years) - 1) * 100 : lastVal - 100.0;
+        const unit = isCagr ? " CAGR" : "";
         const isPos = deltaPct >= 0;
         const strokeColor = isPos ? "var(--positive)" : "var(--negative)";
         const fillColor = isPos ? "rgba(5, 150, 105, 0.14)" : "rgba(220, 38, 38, 0.14)";
         const sign = isPos ? "+" : "";
 
-        el.chartStat.innerHTML = `<span style="color:${strokeColor}">${sign}${deltaPct.toFixed(2)}% (Index ${lastVal.toFixed(2)})</span>`;
+        el.chartStat.innerHTML = `<span style="color:${strokeColor}">${sign}${deltaPct.toFixed(2)}%${unit} (Index ${lastVal.toFixed(2)})</span>`;
 
         // Collect selected overlay funds from current category & horizon
         const rows = (category.rankings && category.rankings[state.selectedHorizon]) || [];
@@ -1330,11 +1336,11 @@
         });
 
         // Legend strip
-        const avgLegend = `<span class="legend-item"><span class="legend-dot" style="background:${strokeColor}"></span>Top 10 Avg (${sign}${deltaPct.toFixed(2)}%)</span>`;
+        const avgLegend = `<span class="legend-item"><span class="legend-dot" style="background:${strokeColor}"></span>Top 10 Avg (${sign}${deltaPct.toFixed(2)}%${unit})</span>`;
         const overlayLegends = overlays
           .map((ov) => {
             const ovSign = ov.returnPct >= 0 ? "+" : "";
-            return `<span class="legend-item"><span class="legend-dot" style="background:${ov.color}"></span>${escapeHtml(ov.name)} (${ovSign}${ov.returnPct.toFixed(2)}%)</span>`;
+            return `<span class="legend-item"><span class="legend-dot" style="background:${ov.color}"></span>${escapeHtml(ov.name)} (${ovSign}${ov.returnPct.toFixed(2)}%${unit})</span>`;
           })
           .join("");
         el.chartLegend.innerHTML = avgLegend + overlayLegends;

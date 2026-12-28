@@ -682,8 +682,8 @@ async def fetch_kuvera_metadata(
                     raw_aum = item.get("aum")
                     if raw_aum is not None and str(raw_aum).strip() != "":
                         try:
-                            # Kuvera AUM is reported in INR Lakhs -> convert to Crores
-                            aum_val = float(raw_aum) / 100.0
+                            # Kuvera AUM is in units of INR 10 lakh (millions) -> divide by 10 for Crores
+                            aum_val = float(raw_aum) / 10.0
                             if aum_val >= 0:
                                 meta["aum_cr"] = round(aum_val, 1)
                         except (TypeError, ValueError):
@@ -693,6 +693,21 @@ async def fetch_kuvera_metadata(
                 if attempt == 0:
                     await asyncio.sleep(1.0)
     return scheme_code, {}
+
+
+def compute_return_pct(
+    past_nav: float,
+    latest_nav: float,
+    base_date: str,
+    latest_date: str,
+    trading_days: int,
+) -> float:
+    """Absolute return for horizons up to 1 year (252 sessions), CAGR beyond."""
+    growth = latest_nav / past_nav
+    if trading_days > 252:
+        days = (date.fromisoformat(latest_date) - date.fromisoformat(base_date)).days
+        growth = growth ** (365.25 / days)
+    return (growth - 1.0) * 100.0
 
 
 def compute_top10_average_index(
@@ -835,7 +850,9 @@ def compute_rankings(
                 base_date, past_nav = history[-1 - trading_days]
                 if past_nav <= 0 or latest_nav <= 0:
                     continue
-                ret_pct = ((latest_nav - past_nav) / past_nav) * 100.0
+                ret_pct = compute_return_pct(
+                    past_nav, latest_nav, base_date, latest_date, trading_days
+                )
                 candidates.append((ret_pct, s.clean_name, s, base_date, latest_nav))
 
             # Sort descending by return, ascending by clean name for deterministic ties

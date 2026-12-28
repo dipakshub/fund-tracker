@@ -9,7 +9,7 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
   - Filters strictly to open-ended `Direct Plan – Growth` schemes (excluding Regular, IDCW/Dividend, Bonus, Segregated, and Institutional variants).
   - Backfills new schemes (and runs weekly Sunday self-healing syncs) from `api.mfapi.in`.
   - Stores a gzipped 265-trading-day rolling cache in `docs/data/history_cache.json.gz`.
-  - Computes Top 10 simple point-to-point returns across `5`, `21`, `63`, and `252` trading days, excluding schemes lagging their category's newest NAV date by more than 10 calendar days.
+  - Computes Top 10 simple point-to-point returns across `5`, `21`, `63`, and `252` trading days, with CAGR for horizons beyond 1 year, excluding schemes lagging their category's newest NAV date by more than 10 calendar days.
 - **Automation (`.github/workflows/nightly-update.yml`)**:
   - `0 18 * * 1-5` (11:30 PM IST, Mon–Fri) — same-night NAV update.
   - `0 2 * * 2-6` (7:30 AM IST, Tue–Sat) — morning catch-up for late-reporting AMCs.
