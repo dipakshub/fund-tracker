@@ -16,6 +16,8 @@ import logging
 import os
 import re
 from dataclasses import dataclass
+from functools import partial
+from statistics import median
 from bisect import bisect_right
 from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone
@@ -35,6 +37,7 @@ MAX_HISTORY_ENTRIES = 1320
 STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
 MAX_NAV_GAP_DAYS = 7
+ROLLING_WINDOWS = 36
 DEFAULT_LOOKBACK_DAYS = 1950
 DEFAULT_CONCURRENCY = 16
 DEFAULT_ENABLED_CATEGORIES: frozenset[str] = frozenset({"large-cap", "mid-cap", "small-cap"})
@@ -728,6 +731,55 @@ def _competition_ranks(values: dict[str, float], reverse: bool) -> dict[str, int
     return {key: first[value] for key, value in values.items()}
 
 
+def _nav_on(history: list, dates: list[str], day: date) -> float | None:
+    """Last NAV on or before the day (never after), at most MAX_NAV_GAP_DAYS old."""
+    i = bisect_right(dates, day.isoformat()) - 1
+    if i < 0 or (day - date.fromisoformat(dates[i])).days > MAX_NAV_GAP_DAYS:
+        return None
+    return history[i][1] if history[i][1] > 0 else None
+
+
+def compute_rolling(
+    schemes: list[SchemeSnapshot], cache: dict[str, list[list[Any]]]
+) -> dict[str, Any]:
+    """36 monthly-spaced 1-year returns (3 years), ranked by their median."""
+    histories = {s.scheme_code: cache.get(s.scheme_code, []) for s in schemes}
+    latest = [h[-1][0] for h in histories.values() if h]
+    if not latest:
+        return {"as_of": None, "eligible": 0, "rows": []}
+    as_of = date.fromisoformat(min(latest))
+    ends = [_months_before(as_of, k) for k in range(ROLLING_WINDOWS)]
+    returns: dict[str, list[float]] = {}
+    for code, history in histories.items():
+        dates = [d for d, _ in history]
+        pairs = [
+            (_nav_on(history, dates, _months_before(e, 12)), _nav_on(history, dates, e))
+            for e in ends
+        ]
+        if all(past and now for past, now in pairs):
+            returns[code] = [(now / past - 1.0) * 100.0 for past, now in pairs]
+    if not returns:
+        return {"as_of": as_of.isoformat(), "eligible": 0, "rows": []}
+    category_median = [median(window) for window in zip(*returns.values())]
+    medians = {code: round(median(v), 2) for code, v in returns.items()}
+    ranks = _competition_ranks(medians, True)
+    rows = [
+        {
+            "scheme_code": s.scheme_code,
+            "name": s.clean_name,
+            "rank": ranks[s.scheme_code],
+            "median": medians[s.scheme_code],
+            "worst": round(min(returns[s.scheme_code]), 2),
+            "best": round(max(returns[s.scheme_code]), 2),
+            "beat_median": sum(r > m for r, m in zip(returns[s.scheme_code], category_median)),
+        }
+        for s in schemes
+        if s.scheme_code in returns
+    ]
+    rows.sort(key=lambda r: (r["rank"], r["name"], r["scheme_code"]))
+    return {"as_of": as_of.isoformat(), "eligible": len(rows), "rows": rows}
+
+
 def compute_consistency(
     schemes: list[SchemeSnapshot], cache: dict[str, list[list[Any]]]
 ) -> dict[str, Any]:
@@ -745,13 +797,7 @@ def compute_consistency(
     returns: dict[str, list[float]] = {}
     for code, history in histories.items():
         dates = [d for d, _ in history]
-
-        def nav_on(day: date) -> float | None:
-            # Last NAV on or before the day (never after), at most MAX_NAV_GAP_DAYS old
-            i = bisect_right(dates, day.isoformat()) - 1
-            if i < 0 or (day - date.fromisoformat(dates[i])).days > MAX_NAV_GAP_DAYS:
-                return None
-            return history[i][1] if history[i][1] > 0 else None
+        nav_on = partial(_nav_on, history, dates)
 
         values = []
         for start, end in weekly + monthly:
@@ -776,7 +822,18 @@ def compute_consistency(
         row: dict[str, Any] = {"scheme_code": code, "name": s.clean_name, "rank": None, "score": None}
         if code in ranks:
             week, month = ranks[code][:52], ranks[code][52:]
+            history = histories[code]
+            start = _months_before(as_of, 12)
+            dates = [d for d, _ in history]
+            base = _nav_on(history, dates, start)
+            path = [base] + [v for d, v in history if start.isoformat() < d <= as_of.isoformat()]
+            peak, drawdown = base, 0.0
+            for nav in path:
+                peak = max(peak, nav)
+                drawdown = min(drawdown, nav / peak - 1.0)
             row.update(
+                return_1y=round((path[-1] / base - 1.0) * 100.0, 2),
+                max_drawdown=round(drawdown * 100.0, 2),
                 rank=positions[code],
                 score=totals[code],
                 weekly_score=sum(week),
@@ -976,6 +1033,7 @@ def compute_rankings(
                 "rankings": rankings_by_horizon,
                 "charts": charts_by_horizon,
                 "consistency": compute_consistency(fresh_schemes, cache),
+                "rolling": compute_rolling(fresh_schemes, cache),
             }
         )
 

@@ -27,6 +27,10 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
 - **Eligibility:** all 64 windows must be computable. Other funds show "Insufficient History" and are excluded from every rank, so the universe is fixed.
 - **Limitations:** only currently active funds in their current category are evaluated (survivorship bias). Past consistency does not predict returns.
 
+## Rolling Returns
+
+36 one-year returns ending at monthly steps over the last 3 years, ranked by median. Needs 4 years of NAVs, with the same 7-day NAV rule as above. The windows overlap, so they are not 36 independent results.
+
 ## Setup & Deployment
 
 1. Push this repository to a **public** GitHub repository.
