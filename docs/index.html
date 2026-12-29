@@ -921,7 +921,34 @@
       </div>
     </section>
 
-    <main class="board-card">
+    <div style="display:flex; gap:8px; margin:0 0 12px;">
+      <button type="button" class="mini-btn" data-view="performance">Performance Rankings</button>
+      <button type="button" class="mini-btn" data-view="consistency">Consistency Ranking</button>
+    </div>
+
+    <main class="board-card" id="consistencyCard" hidden>
+      <div class="board-header">
+        <div class="board-title" id="consistencyTitle">Consistency</div>
+        <input id="consistencySearch" class="th-search" type="search" placeholder="Filter fund name..." autocomplete="off" />
+        <div class="board-meta" id="consistencyMeta"></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="min-width:900px;">
+          <thead>
+            <tr>
+              <th>Consistency Rank</th><th>Fund Name</th>
+              <th><button type="button" class="mini-btn" id="btnSortScore"></button></th>
+              <th>Weekly Score</th><th>Monthly Score</th>
+              <th>Avg Weekly Rank</th><th>Avg Monthly Rank</th>
+              <th>Weeks in Top 10</th><th>Months in Top 10</th>
+            </tr>
+          </thead>
+          <tbody id="consistencyBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <main class="board-card" id="performanceCard">
       <div class="board-header">
         <div class="board-title" id="boardTitle">Small Cap · 1W</div>
         <div class="board-meta" id="boardMeta">Loading rankings...</div>
@@ -985,6 +1012,8 @@
         selectedGroup: "Equity",
         selectedCategoryId: "small-cap",
         selectedHorizon: "1W",
+        view: "performance",
+        scoreAscending: true,
         searchQuery: "",
         selectedFundCodes: [],
         currentPage: 1,
@@ -1203,8 +1232,63 @@
         el.btnClearSelection.disabled = count === 0;
       }
 
+      function renderConsistency() {
+        const isView = state.view === "consistency";
+        document.getElementById("consistencyCard").hidden = !isView;
+        document.getElementById("performanceCard").hidden = isView;
+        document.querySelectorAll("[data-view]").forEach((b) => {
+          const active = b.dataset.view === state.view;
+          b.setAttribute("aria-pressed", active);
+          b.style.fontWeight = active ? "700" : "400";
+          b.style.textDecoration = active ? "underline" : "none";
+        });
+        const category = state.data.categories.find((c) => c.id === state.selectedCategoryId);
+        const data = (category && category.consistency) || { rows: [], eligible: 0 };
+        const query = state.searchQuery.trim().toLowerCase();
+        document.getElementById("consistencySearch").value = state.searchQuery;
+        document.getElementById("consistencyTitle").textContent = category ? `${category.name} · Consistency` : "Consistency";
+        document.getElementById("consistencyMeta").textContent = data.as_of
+          ? `${data.eligible} eligible funds · 52 weeks + 12 months to ${data.as_of} · Lower score is better`
+          : "Consistency data appears after the next data update";
+        document.getElementById("btnSortScore").textContent = `Total Score ${state.scoreAscending ? "▲" : "▼"}`;
+
+        const ranked = data.rows.filter((r) => r.score !== null);
+        if (!state.scoreAscending) ranked.reverse();
+        const rows = ranked
+          .concat(data.rows.filter((r) => r.score === null))
+          .filter((r) => r.name.toLowerCase().includes(query) || r.scheme_code.includes(query));
+        const keys = ["score", "weekly_score", "monthly_score", "avg_weekly_rank", "avg_monthly_rank", "weeks_top10", "months_top10"];
+        document.getElementById("consistencyBody").innerHTML = rows.length
+          ? rows.map((r) => `<tr>
+              <td>${r.rank === null ? "—" : `<span class="rank-pill ${r.rank <= 3 ? `rank-${r.rank}` : ""}">#${r.rank}</span>`}</td>
+              <td><div class="fund-name">${escapeHtml(r.name)}</div></td>
+              ${r.score === null
+                ? `<td colspan="7">Insufficient History</td>`
+                : keys.map((k) => `<td>${r[k]}</td>`).join("")}
+            </tr>`).join("")
+          : `<tr><td colspan="9" class="empty-state">No funds to show.</td></tr>`;
+      }
+
+      document.querySelectorAll("[data-view]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.view = b.dataset.view;
+          el.searchInput.value = state.searchQuery;
+          renderLeaderboard();
+        });
+      });
+      document.getElementById("btnSortScore").addEventListener("click", () => {
+        state.scoreAscending = !state.scoreAscending;
+        renderConsistency();
+      });
+      document.getElementById("consistencySearch").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        state.currentPage = 1;
+        renderLeaderboard();
+      });
+
       function renderLeaderboard() {
         updateSelectionBadge();
+        renderConsistency();
         const query = state.searchQuery.trim().toLowerCase();
         const horizonMeta = (state.data.metadata.horizons || []).find(
           (h) => h.key === state.selectedHorizon

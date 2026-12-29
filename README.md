@@ -18,6 +18,15 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
 - **Frontend (`docs/index.html`)**:
   - Static responsive HTML/CSS/JS reading `docs/data/rankings.json` directly, defaulting to **Small Cap** and **1W**.
 
+## Consistency Ranking
+
+`Score = sum of 52 weekly category ranks + sum of 12 monthly category ranks`; lower is better. Rank 1 is the highest return, and equal returns (or scores) share a rank (1, 1, 3).
+
+- **Dates:** windows end on the latest date every fresh fund in the category has reported. Weekly windows step back 7 days; monthly windows step back calendar months.
+- **NAV selection:** last NAV on or before each date, at most 7 days old. No later NAV is ever used.
+- **Eligibility:** all 64 windows must be computable. Other funds show "Insufficient History" and are excluded from every rank, so the universe is fixed.
+- **Limitations:** only currently active funds in their current category are evaluated (survivorship bias). Past consistency does not predict returns.
+
 ## Setup & Deployment
 
 1. Push this repository to a **public** GitHub repository.

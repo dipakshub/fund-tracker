@@ -16,6 +16,8 @@ import logging
 import os
 import re
 from dataclasses import dataclass
+from bisect import bisect_right
+from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -32,6 +34,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 MAX_HISTORY_ENTRIES = 1320
 STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
+MAX_NAV_GAP_DAYS = 7
 DEFAULT_LOOKBACK_DAYS = 1950
 DEFAULT_CONCURRENCY = 16
 DEFAULT_ENABLED_CATEGORIES: frozenset[str] = frozenset({"large-cap", "mid-cap", "small-cap"})
@@ -710,6 +713,85 @@ def compute_return_pct(
     return (growth - 1.0) * 100.0
 
 
+def _months_before(day: date, months: int) -> date:
+    """Calendar-month offset, clamped to the target month's last day."""
+    year, month0 = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return date(year, month0 + 1, min(day.day, monthrange(year, month0 + 1)[1]))
+
+
+def _competition_ranks(values: dict[str, float], reverse: bool) -> dict[str, int]:
+    """1, 1, 3 style ranks: equal values share a rank."""
+    ordered = sorted(values.values(), reverse=reverse)
+    first = {}
+    for position, value in enumerate(ordered, start=1):
+        first.setdefault(value, position)
+    return {key: first[value] for key, value in values.items()}
+
+
+def compute_consistency(
+    schemes: list[SchemeSnapshot], cache: dict[str, list[list[Any]]]
+) -> dict[str, Any]:
+    """Sum of 52 weekly and 12 monthly category ranks (lower is better)."""
+    histories = {s.scheme_code: cache.get(s.scheme_code, []) for s in schemes}
+    latest = [h[-1][0] for h in histories.values() if h]
+    if not latest:
+        return {"as_of": None, "eligible": 0, "rows": []}
+    # Latest date every fund has reported, so all windows end together
+    as_of = date.fromisoformat(min(latest))
+    weekly = [(as_of - timedelta(days=7 * (k + 1)), as_of - timedelta(days=7 * k)) for k in range(52)]
+    monthly = [(_months_before(as_of, k + 1), _months_before(as_of, k)) for k in range(12)]
+
+    # returns[code] = 64 window returns; only complete funds enter the universe
+    returns: dict[str, list[float]] = {}
+    for code, history in histories.items():
+        dates = [d for d, _ in history]
+
+        def nav_on(day: date) -> float | None:
+            # Last NAV on or before the day (never after), at most MAX_NAV_GAP_DAYS old
+            i = bisect_right(dates, day.isoformat()) - 1
+            if i < 0 or (day - date.fromisoformat(dates[i])).days > MAX_NAV_GAP_DAYS:
+                return None
+            return history[i][1] if history[i][1] > 0 else None
+
+        values = []
+        for start, end in weekly + monthly:
+            past, now = nav_on(start), nav_on(end)
+            if past is None or now is None:
+                break
+            values.append(round((now / past - 1.0) * 100.0, 10))
+        else:
+            returns[code] = values
+
+    ranks: dict[str, list[int]] = {code: [] for code in returns}
+    for window in range(len(weekly) + len(monthly)):
+        for code, rank in _competition_ranks({c: v[window] for c, v in returns.items()}, True).items():
+            ranks[code].append(rank)
+
+    totals = {code: sum(r) for code, r in ranks.items()}
+    positions = _competition_ranks(totals, False)
+
+    rows = []
+    for s in schemes:
+        code = s.scheme_code
+        row: dict[str, Any] = {"scheme_code": code, "name": s.clean_name, "rank": None, "score": None}
+        if code in ranks:
+            week, month = ranks[code][:52], ranks[code][52:]
+            row.update(
+                rank=positions[code],
+                score=totals[code],
+                weekly_score=sum(week),
+                monthly_score=sum(month),
+                avg_weekly_rank=round(sum(week) / 52, 2),
+                avg_monthly_rank=round(sum(month) / 12, 2),
+                weeks_top10=sum(r <= TOP_N for r in week),
+                months_top10=sum(r <= TOP_N for r in month),
+            )
+        rows.append(row)
+    # Ineligible funds last; name then code keeps equal scores deterministic
+    rows.sort(key=lambda r: (r["score"] is None, r["score"] or 0, r["name"], r["scheme_code"]))
+    return {"as_of": as_of.isoformat(), "eligible": len(ranks), "rows": rows}
+
+
 def compute_top10_average_index(
     top_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
     all_candidates: list[tuple[float, str, SchemeSnapshot, str, float]],
@@ -893,6 +975,7 @@ def compute_rankings(
                 "counts": counts_by_horizon,
                 "rankings": rankings_by_horizon,
                 "charts": charts_by_horizon,
+                "consistency": compute_consistency(fresh_schemes, cache),
             }
         )
 
