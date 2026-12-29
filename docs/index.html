@@ -924,6 +924,7 @@
     <div style="display:flex; gap:8px; margin:0 0 12px;">
       <button type="button" class="mini-btn" data-view="performance">Performance Rankings</button>
       <button type="button" class="mini-btn" data-view="consistency">Consistency Ranking</button>
+      <button type="button" class="mini-btn" data-view="rolling">Rolling Returns</button>
     </div>
 
     <main class="board-card" id="consistencyCard" hidden>
@@ -963,6 +964,7 @@
     <section class="board-card" id="rollingCard" hidden>
       <div class="board-header">
         <div class="board-title" id="rollingTitle">Rolling Returns</div>
+        <input id="rollingSearch" class="th-search" type="search" placeholder="Filter fund name..." autocomplete="off" />
         <div class="board-meta" id="rollingMeta"></div>
       </div>
       <div style="overflow-x:auto;">
@@ -1263,7 +1265,7 @@
       function renderConsistency() {
         const isView = state.view === "consistency";
         document.getElementById("consistencyCard").hidden = !isView;
-        document.getElementById("performanceCard").hidden = isView;
+        document.getElementById("performanceCard").hidden = state.view !== "performance";
         document.querySelectorAll("[data-view]").forEach((b) => {
           const active = b.dataset.view === state.view;
           b.setAttribute("aria-pressed", active);
@@ -1321,10 +1323,11 @@
       }
 
       function renderRolling(category, query) {
-        document.getElementById("rollingCard").hidden = state.view !== "consistency";
+        document.getElementById("rollingCard").hidden = state.view !== "rolling";
         const data = (category && category.rolling) || { rows: [], eligible: 0 };
         const matches = data.rows.filter((r) => r.name.toLowerCase().includes(query) || r.scheme_code.includes(query));
         const rows = state.rollingAll ? matches : matches.slice(0, 10);
+        document.getElementById("rollingSearch").value = state.searchQuery;
         document.getElementById("rollingTitle").textContent = category ? `${category.name} · Rolling Returns` : "Rolling Returns";
         document.getElementById("rollingMeta").textContent = data.as_of
           ? `${data.eligible} eligible funds · 36 rolling 1-year periods, one per month, to ${data.as_of} · Ranked by median`
@@ -1333,12 +1336,19 @@
         toggle.textContent = state.rollingAll ? "Show top 10" : `Show all ${matches.length}`;
         toggle.hidden = matches.length <= 10;
         document.getElementById("rollingBody").innerHTML = rows.length
-          ? rows.map((r) => `<tr><td>${plotCheckbox(r, category)}</td><td>#${r.rank}</td>
+          ? rows.map((r) => `<tr><td>${plotCheckbox(r, category)}</td><td>${r.rank === null ? "—" : `#${r.rank}`}</td>
               <td><div class="fund-name">${escapeHtml(r.name)}</div></td>
-              <td>${pct(r.median)}</td><td>${pct(r.worst)}</td><td>${pct(r.best)}</td><td>${r.beat_median}/36</td></tr>`).join("")
-          : `<tr><td colspan="7" class="empty-state">No funds with enough history.</td></tr>`;
+              ${r.rank === null
+                ? `<td colspan="4">Insufficient History</td>`
+                : `<td>${pct(r.median)}</td><td>${pct(r.worst)}</td><td>${pct(r.best)}</td><td>${r.beat_median}/36</td>`}</tr>`).join("")
+          : `<tr><td colspan="7" class="empty-state">No funds to show.</td></tr>`;
       }
 
+      document.getElementById("rollingSearch").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        state.currentPage = 1;
+        renderLeaderboard();
+      });
       document.getElementById("rollingToggle").addEventListener("click", () => {
         state.rollingAll = !state.rollingAll;
         renderLeaderboard();

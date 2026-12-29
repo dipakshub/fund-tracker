@@ -776,8 +776,13 @@ def compute_rolling(
         for s in schemes
         if s.scheme_code in returns
     ]
-    rows.sort(key=lambda r: (r["rank"], r["name"], r["scheme_code"]))
-    return {"as_of": as_of.isoformat(), "eligible": len(rows), "rows": rows}
+    rows += [
+        {"scheme_code": s.scheme_code, "name": s.clean_name, "rank": None}
+        for s in schemes
+        if s.scheme_code not in returns
+    ]
+    rows.sort(key=lambda r: (r["rank"] is None, r["rank"] or 0, r["name"], r["scheme_code"]))
+    return {"as_of": as_of.isoformat(), "eligible": len(returns), "rows": rows}
 
 
 def compute_consistency(

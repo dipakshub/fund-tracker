@@ -98,7 +98,8 @@ class TestConsistency(unittest.TestCase):
     def test_rolling_returns_rank_and_eligibility(self) -> None:
         cache = {"low": history(0.0001, 1500), "high": history(0.001, 1500), "new": history(0.01)}
         result = compute_rolling([fund(c) for c in cache], cache)
-        self.assertEqual([r["scheme_code"] for r in result["rows"]], ["high", "low"])
+        self.assertEqual([r["scheme_code"] for r in result["rows"]], ["high", "low", "new"])
+        self.assertIsNone(result["rows"][2]["rank"])
         self.assertEqual(result["rows"][0]["beat_median"], 36)
 
     def test_return_and_drawdown(self) -> None:
