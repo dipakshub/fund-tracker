@@ -1109,12 +1109,12 @@ async def run_pipeline(
             "Saved history cache (%d schemes) to %s.", len(updated_cache), cache_path
         )
 
-        # Fetch / refresh expense ratio and AUM metadata for active schemes
+        # Refresh expense ratio and AUM on every run, as they change often
         fund_meta = load_fund_meta_cache(meta_cache_path)
         meta_targets = [
             (code, snap.isin_growth)
             for code, snap in schemes.items()
-            if snap.isin_growth and (do_full_sync or code not in fund_meta)
+            if snap.isin_growth
         ]
         if meta_targets:
             logger.info("Fetching fund metadata (expense ratio & AUM) for %d schemes...", len(meta_targets))
@@ -1126,7 +1126,8 @@ async def run_pipeline(
             for coro in asyncio.as_completed(meta_tasks):
                 code, info = await coro
                 if info:
-                    fund_meta[code] = info
+                    # Merge, so a failed or partial response keeps the cached values
+                    fund_meta[code] = {**fund_meta.get(code, {}), **info}
 
         pruned_meta = {
             code: fund_meta[code]
