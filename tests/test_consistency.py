@@ -8,7 +8,7 @@ from scripts.update_rankings import (
     _months_before,
     compute_consistency,
     compute_rankings,
-    compute_rolling,
+    average_weekly_return,
 )
 
 END = date(2026, 12, 25)
@@ -95,12 +95,10 @@ class TestConsistency(unittest.TestCase):
         for category in compute_rankings(schemes, cache, lookback_days=1950)["categories"]:
             self.assertEqual(category["consistency"]["rows"][0]["score"], 64)
 
-    def test_rolling_returns_rank_and_eligibility(self) -> None:
-        cache = {"low": history(0.0001, 1500), "high": history(0.001, 1500), "new": history(0.01)}
-        result = compute_rolling([fund(c) for c in cache], cache)
-        self.assertEqual([r["scheme_code"] for r in result["rows"]], ["high", "low", "new"])
-        self.assertIsNone(result["rows"][2]["rank"])
-        self.assertEqual(result["rows"][0]["beat_median"], 36)
+    def test_average_weekly_return(self) -> None:
+        data = history(0.001)
+        self.assertAlmostEqual(average_weekly_return(data, END, 52), (1.001**7 - 1) * 100)
+        self.assertIsNone(average_weekly_return(data, END, 60))
 
     def test_return_and_drawdown(self) -> None:
         dip = history(0.0)

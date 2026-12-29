@@ -27,9 +27,9 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
 - **Eligibility:** all 64 windows must be computable. Other funds show "Insufficient History" and are excluded from every rank, so the universe is fixed.
 - **Limitations:** only currently active funds in their current category are evaluated (survivorship bias). Past consistency does not predict returns.
 
-## Rolling Returns
+## CAGR / Rolling modes
 
-36 one-year returns ending at monthly steps over the last 3 years, ranked by median. Needs 4 years of NAVs, with the same 7-day NAV rule as above. The windows overlap, so they are not 36 independent results.
+CAGR mode: simple return up to 1 year, CAGR beyond. Rolling mode: average of back-to-back weekly returns over 1, 4, 12, 52, 156 or 260 weeks (1W equals the simple return). Funds missing any week are left out.
 
 ## Setup & Deployment
 
