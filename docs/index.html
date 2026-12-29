@@ -936,7 +936,7 @@
         <table style="min-width:900px;">
           <thead>
             <tr>
-              <th>Consistency Rank</th><th>Fund Name</th>
+              <th title="Plot fund on chart">Plot</th><th>Consistency Rank</th><th>Fund Name</th>
               <th><button type="button" class="mini-btn" id="btnSortScore"></button></th>
               <th>Weekly Score</th><th>Monthly Score</th>
               <th>Avg Weekly Rank</th><th>Avg Monthly Rank</th>
@@ -945,6 +945,20 @@
           </thead>
           <tbody id="consistencyBody"></tbody>
         </table>
+      </div>
+      <div class="pagination-bar">
+        <div id="consistencyInfo">—</div>
+        <div class="pagination-controls">
+          <label for="consistencyPageSize" style="font-size:0.78rem;">Rows:</label>
+          <select id="consistencyPageSize" class="page-size-select">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="9999">All</option>
+          </select>
+          <button type="button" class="mini-btn" id="consistencyPrev">Prev</button>
+          <span id="consistencyIndicator" style="font-weight:600;">1 / 1</span>
+          <button type="button" class="mini-btn" id="consistencyNext">Next</button>
+        </div>
       </div>
     </main>
 
@@ -1258,26 +1272,61 @@
           .concat(data.rows.filter((r) => r.score === null))
           .filter((r) => r.name.toLowerCase().includes(query) || r.scheme_code.includes(query));
         const keys = ["score", "weekly_score", "monthly_score", "avg_weekly_rank", "avg_monthly_rank", "weeks_top10", "months_top10"];
-        document.getElementById("consistencyBody").innerHTML = rows.length
-          ? rows.map((r) => `<tr>
+        const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+        // currentPage is shared, so only clamp it while this view is showing
+        if (isView) state.currentPage = Math.min(state.currentPage, totalPages);
+        const start = (state.currentPage - 1) * state.pageSize;
+        const pageRows = rows.slice(start, start + state.pageSize);
+        document.getElementById("consistencyInfo").textContent =
+          `Showing ${rows.length ? start + 1 : 0}–${start + pageRows.length} of ${rows.length} ${query ? "matching " : ""}funds`;
+        document.getElementById("consistencyIndicator").textContent = `${state.currentPage} / ${totalPages}`;
+        document.getElementById("consistencyPrev").disabled = state.currentPage <= 1;
+        document.getElementById("consistencyNext").disabled = state.currentPage >= totalPages;
+        document.getElementById("consistencyPageSize").value = state.pageSize;
+
+        document.getElementById("consistencyBody").innerHTML = pageRows.length
+          ? pageRows.map((r) => `<tr>
+              <td>${plotCheckbox(r, category)}</td>
               <td>${r.rank === null ? "—" : `<span class="rank-pill ${r.rank <= 3 ? `rank-${r.rank}` : ""}">#${r.rank}</span>`}</td>
               <td><div class="fund-name">${escapeHtml(r.name)}</div></td>
               ${r.score === null
                 ? `<td colspan="7">Insufficient History</td>`
                 : keys.map((k) => `<td>${r[k]}</td>`).join("")}
             </tr>`).join("")
-          : `<tr><td colspan="9" class="empty-state">No funds to show.</td></tr>`;
+          : `<tr><td colspan="10" class="empty-state">No funds to show.</td></tr>`;
       }
+
+      function plotCheckbox(row, category) {
+        const item = ((category.rankings && category.rankings[state.selectedHorizon]) || [])
+          .find((r) => r.scheme_code === row.scheme_code);
+        const hasSeries = item && Array.isArray(item.series) && item.series.length >= 2;
+        const selIdx = state.selectedFundCodes.indexOf(row.scheme_code);
+        const color = selIdx === -1 ? "" : `style="accent-color:${OVERLAY_COLORS[selIdx % OVERLAY_COLORS.length]}"`;
+        return `<input type="checkbox" class="fund-check" data-code="${escapeHtml(row.scheme_code)}" ${selIdx === -1 ? "" : "checked"} ${color} ${hasSeries || selIdx !== -1 ? "" : `disabled title="Not enough history for this chart period"`} aria-label="Plot ${escapeHtml(row.name)} on chart" />`;
+      }
+
+      // Delegated, so it survives every re-render of the table
+      document.getElementById("consistencyBody").addEventListener("change", (e) => {
+        const code = e.target.dataset.code;
+        if (!code) return;
+        state.selectedFundCodes = e.target.checked
+          ? [...state.selectedFundCodes, code]
+          : state.selectedFundCodes.filter((c) => c !== code);
+        renderLeaderboard();
+      });
 
       document.querySelectorAll("[data-view]").forEach((b) => {
         b.addEventListener("click", () => {
           state.view = b.dataset.view;
+          state.currentPage = 1;
+          el.pageSizeSelect.value = state.pageSize;
           el.searchInput.value = state.searchQuery;
           renderLeaderboard();
         });
       });
       document.getElementById("btnSortScore").addEventListener("click", () => {
         state.scoreAscending = !state.scoreAscending;
+        state.currentPage = 1;
         renderConsistency();
       });
       document.getElementById("consistencySearch").addEventListener("input", (e) => {
@@ -1285,6 +1334,18 @@
         state.currentPage = 1;
         renderLeaderboard();
       });
+
+      document.getElementById("consistencyPageSize").addEventListener("change", (e) => {
+        state.pageSize = Number(e.target.value) || 10;
+        state.currentPage = 1;
+        renderLeaderboard();
+      });
+      for (const [id, step] of [["consistencyPrev", -1], ["consistencyNext", 1]]) {
+        document.getElementById(id).addEventListener("click", () => {
+          state.currentPage += step;
+          renderLeaderboard();
+        });
+      }
 
       function renderLeaderboard() {
         updateSelectionBadge();
