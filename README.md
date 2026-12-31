@@ -15,7 +15,7 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
   - `0 2 * * 2-6` (7:30 AM IST, Tue–Sat) — morning catch-up for late-reporting AMCs.
   - `0 3 * * 0` (8:30 AM IST, Sun) — weekly self-healing historical sync.
   - `workflow_dispatch` — manual trigger with `force_full_sync` and `lookback_days` inputs.
-- **Frontend (`docs/index.html`)**:
+- **Frontend (`docs/index.html`, `docs/styles.css`, `docs/app.js`)**:
   - Static responsive HTML/CSS/JS reading `docs/data/rankings.json` directly, defaulting to **Small Cap** and **1W**.
 
 ## Consistency Ranking
