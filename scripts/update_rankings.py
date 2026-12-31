@@ -36,6 +36,12 @@ MAX_HISTORY_ENTRIES = 1320
 STALE_DAYS_THRESHOLD = 10
 TOP_N = 10
 MAX_NAV_GAP_DAYS = 7
+# Index funds used as proxies for each category's Total Return Index
+BENCHMARK_FUNDS = {
+    "large-cap": "axis nifty 100 index fund",
+    "mid-cap": "motilal oswal nifty midcap 150 index fund",
+    "small-cap": "motilal oswal nifty smallcap 250 index fund",
+}
 ROLLING_WEEKS = {"1W": 1, "1M": 4, "1Q": 12, "1Y": 52, "3Y": 156, "5Y": 260}
 DEFAULT_LOOKBACK_DAYS = 1950
 DEFAULT_CONCURRENCY = 16
@@ -881,12 +887,36 @@ def compute_top10_average_index(
     return avg_result, per_fund
 
 
+def find_benchmarks(nav_text: str) -> dict[str, SchemeSnapshot]:
+    """Pick the index fund that stands in for each category's TRI benchmark."""
+    found: dict[str, SchemeSnapshot] = {}
+    for snap in parse_amfi_nav_text(nav_text, enabled_categories=None).values():
+        name = " ".join(snap.clean_name.lower().replace("-", " ").split())
+        name = name.replace("small cap", "smallcap").replace("mid cap", "midcap")
+        for category_id, wanted in BENCHMARK_FUNDS.items():
+            if wanted in name:
+                found[category_id] = snap
+    for category_id in sorted(BENCHMARK_FUNDS.keys() - found.keys()):
+        logger.warning("No benchmark index fund found for %s.", category_id)
+    return found
+
+
+def benchmark_series(history: list, chart: list) -> list[float]:
+    """Benchmark rebased to 100 on the chart's dates; empty if history falls short."""
+    dates = [d for d, _ in history]
+    navs = [_nav_on(history, dates, date.fromisoformat(d)) for d, _ in chart]
+    if not navs or not all(navs):
+        return []
+    return [round(nav / navs[0] * 100.0, 2) for nav in navs]
+
+
 def compute_rankings(
     schemes: dict[str, SchemeSnapshot],
     cache: dict[str, list[list[Any]]],
     lookback_days: int,
     generated_at: datetime | None = None,
     fund_meta: dict[str, dict[str, Any]] | None = None,
+    benchmarks: dict[str, SchemeSnapshot] | None = None,
 ) -> dict[str, Any]:
     """Compute leaderboards per SEBI category and trailing horizon."""
     now_utc = generated_at or datetime.now(timezone.utc)
@@ -997,8 +1027,18 @@ def compute_rankings(
             ]
             charts_by_horizon[horizon_key] = avg_chart
 
+        benchmark = None
+        snap = (benchmarks or {}).get(cat_id)
+        if snap:
+            history = cache.get(snap.scheme_code, [])
+            benchmark = {
+                "name": snap.clean_name,
+                "charts": {k: benchmark_series(history, v) for k, v in charts_by_horizon.items()},
+            }
+
         category_results.append(
             {
+                "benchmark": benchmark,
                 "id": cat_id,
                 "name": cat_meta.category_name,
                 "group": cat_meta.group,
@@ -1058,12 +1098,15 @@ async def run_pipeline(
         nav_text = await fetch_text(session, AMFI_NAV_URL)
         schemes = parse_amfi_nav_text(nav_text, enabled_categories=enabled_categories)
         logger.info("Parsed %d active Direct-Growth open-ended schemes.", len(schemes))
+        benchmarks = find_benchmarks(nav_text)
+        # Benchmarks need NAV history too, but are never ranked
+        nav_schemes = {**schemes, **{s.scheme_code: s for s in benchmarks.values()}}
 
         cache = load_history_cache(cache_path)
         logger.info("Loaded %d schemes from history cache.", len(cache))
 
         if do_full_sync:
-            to_backfill = list(schemes.keys())
+            to_backfill = list(nav_schemes.keys())
             logger.info(
                 "Running full MFapi.in backfill (%s) for %d schemes (lookback=%d days)...",
                 "force_full_sync" if force_full_sync else "weekly Sunday sync",
@@ -1072,7 +1115,7 @@ async def run_pipeline(
             )
         else:
             to_backfill = [
-                code for code in schemes if code not in cache or len(cache[code]) == 0
+                code for code in nav_schemes if code not in cache or len(cache[code]) == 0
             ]
             logger.info(
                 "Incremental mode: %d new/empty schemes require MFapi.in backfill.",
@@ -1098,7 +1141,7 @@ async def run_pipeline(
 
         # Apply nightly AMFI delta across all active schemes and prune inactive codes
         updated_cache: dict[str, list[list[Any]]] = {}
-        for code, snap in schemes.items():
+        for code, snap in nav_schemes.items():
             updated_cache[code] = merge_history_entries(
                 cache.get(code, []),
                 [(snap.iso_date, snap.nav)],
@@ -1138,7 +1181,8 @@ async def run_pipeline(
         logger.info("Saved fund metadata cache (%d schemes) to %s.", len(pruned_meta), meta_cache_path)
 
         rankings = compute_rankings(
-            schemes, updated_cache, lookback_days=lookback_days, fund_meta=pruned_meta
+            schemes, updated_cache, lookback_days=lookback_days, fund_meta=pruned_meta,
+            benchmarks=benchmarks,
         )
         save_json_atomic(rankings_path, rankings, gzipped=False)
         logger.info(

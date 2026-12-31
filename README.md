@@ -31,6 +31,10 @@ Zero-cost, database-free static web application that tracks and ranks the Top 10
 
 CAGR mode: simple return up to 1 year, CAGR beyond. Rolling mode: average of back-to-back weekly returns over 1, 4, 12, 52, 156 or 260 weeks (1W equals the simple return). Funds missing any week are left out.
 
+## Benchmarks
+
+The chart can show each category's benchmark instead of the Top 10 average. An index fund stands in for the Total Return Index, so it trails the TRI by its costs and tracking error: Axis Nifty 100 (Large Cap), Motilal Oswal Nifty Midcap 150 (Mid Cap) and Motilal Oswal Nifty Smallcap 250 (Small Cap).
+
 ## Setup & Deployment
 
 1. Push this repository to a **public** GitHub repository.

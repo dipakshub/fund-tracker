@@ -8,6 +8,7 @@
     selectedHorizon: "1W",
     view: "performance",
     scoreAscending: true,
+    baseline: "avg",
     mode: "cagr",
     searchQuery: "",
     selectedFundCodes: [],
@@ -452,10 +453,33 @@
     return `${parts[2]}/${parts[1]}`;
   }
 
+  document.querySelectorAll("[data-baseline]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.baseline = b.dataset.baseline;
+      renderLeaderboard();
+    });
+  });
+
   function renderChart(category, tradingDays) {
-    const series = (category.charts && category.charts[state.selectedHorizon]) || [];
-    el.chartTitle.textContent = `${category.name} Top 10 Average Return · ${state.selectedHorizon}`;
-    el.chartSubtitle.textContent = `Equal-weighted cumulative return of Top 10 funds across ${tradingDays} trading days`;
+    const average = (category.charts && category.charts[state.selectedHorizon]) || [];
+    const bench = category.benchmark;
+    const benchValues = (bench && bench.charts[state.selectedHorizon]) || [];
+    const hasBench = benchValues.length >= 2 && benchValues.length === average.length;
+    const useBench = state.baseline === "benchmark" && hasBench;
+    const series = useBench ? average.map((p, i) => [p[0], benchValues[i]]) : average;
+    const baseLabel = useBench ? `Benchmark: ${bench.name}` : "Top 10 Avg";
+    document.querySelectorAll("[data-baseline]").forEach((b) => {
+      const active = (b.dataset.baseline === "benchmark") === useBench;
+      b.disabled = b.dataset.baseline === "benchmark" && !hasBench;
+      b.title = b.disabled ? "No benchmark data for this category and period" : "";
+      b.setAttribute("aria-pressed", active);
+      b.style.fontWeight = active ? "700" : "400";
+      b.style.textDecoration = active ? "underline" : "none";
+    });
+    el.chartTitle.textContent = `${category.name} ${useBench ? "Benchmark" : "Top 10 Average"} Return · ${state.selectedHorizon}`;
+    el.chartSubtitle.textContent = useBench
+      ? `Index fund used as a proxy for the benchmark TRI, across ${tradingDays} trading days`
+      : `Equal-weighted cumulative return of Top 10 funds across ${tradingDays} trading days`;
 
     if (series.length < 2) {
       el.chartStat.textContent = "—";
@@ -494,7 +518,7 @@
     });
 
     // Legend strip
-    const avgLegend = `<span class="legend-item"><span class="legend-dot" style="background:${strokeColor}"></span>Top 10 Avg (${sign}${deltaPct.toFixed(2)}%${unit})</span>`;
+    const avgLegend = `<span class="legend-item"><span class="legend-dot" style="background:${strokeColor}"></span>${escapeHtml(baseLabel)} (${sign}${deltaPct.toFixed(2)}%${unit})</span>`;
     const overlayLegends = overlays
       .map((ov) => {
         const ovSign = ov.returnPct >= 0 ? "+" : "";
